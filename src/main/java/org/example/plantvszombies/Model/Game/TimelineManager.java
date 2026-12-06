@@ -10,17 +10,29 @@ public class TimelineManager {
     private static final List<Timeline> timelines = new ArrayList<>();
 
     private TimelineManager() {}
+
     public static TimelineManager getInstance() {
         return instance;
     }
 
     public void add(Timeline timeline) {
-        timelines.add(timeline);
+        if (timeline != null && !timelines.contains(timeline)) {
+            timelines.add(timeline);
+        }
+    }
+
+    public void remove(Timeline timeline) {
+        if (timeline != null) {
+            timeline.stop();
+            timelines.remove(timeline);
+        }
     }
 
     public void stopAll() {
-        for (Timeline t : timelines) {
-            t.stop();
+        for (Timeline t : new ArrayList<>(timelines)) {
+            if (t != null) {
+                t.stop();
+            }
         }
     }
 

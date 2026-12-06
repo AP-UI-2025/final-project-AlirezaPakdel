@@ -1,69 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.effect.Bloom?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
-<AnchorPane prefHeight="800.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantvszombies.Controller.DayModeController">
+<AnchorPane prefHeight="800.0" prefWidth="1200.0" stylesheets="@../../../styles/game.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantvszombies.Controller.DayModeController">
    <children>
-      <ImageView fitHeight="800.0" fitWidth="1263.0" pickOnBounds="true" preserveRatio="true">
+      <ImageView fitHeight="800.0" fitWidth="1200.0" pickOnBounds="true" preserveRatio="false">
          <image>
             <Image url="@../../../images/DayShit.png" />
          </image>
       </ImageView>
-      <ImageView fx:id="BackBtn" fitHeight="68.0" fitWidth="92.0" layoutX="14.0" layoutY="14.0" onMouseClicked="#GoBack" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@../../../images/Check2.png" />
-         </image>
-      </ImageView>
-      <Label layoutX="34.0" layoutY="71.0" prefHeight="26.0" prefWidth="44.0" text="Back">
+      <VBox alignment="CENTER" layoutX="24.0" layoutY="20.0" onMouseClicked="#GoBack" spacing="2.0" style="-fx-background-color: rgba(30,22,12,0.8); -fx-background-radius: 12; -fx-border-color: #d4a64a; -fx-border-width: 2; -fx-border-radius: 12; -fx-padding: 6 12 6 12; -fx-cursor: hand;">
+         <children>
+            <ImageView fx:id="BackBtn" fitHeight="48.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../images/Check2.png" />
+               </image>
+            </ImageView>
+            <Label text="Back" textFill="#ffe46b">
+               <font>
+                  <Font name="Segoe UI Bold" size="14.0" />
+               </font>
+            </Label>
+         </children>
+      </VBox>
+      <Label layoutX="430.0" layoutY="62.0" text="DAY ADVENTURE" textFill="#ffe46b">
          <font>
-            <Font name="Franklin Gothic Heavy" size="16.0" />
+            <Font name="Segoe UI Bold" size="42.0" />
          </font>
       </Label>
-      <Label fx:id="mission1" layoutX="454.0" layoutY="119.0" onMouseClicked="#mission1" text="mission 1" textFill="#d3a135" wrapText="true">
+      <Label fx:id="mission1" alignment="CENTER" layoutX="415.0" layoutY="155.0" onMouseClicked="#mission1" prefWidth="370.0" styleClass="pvz-mission-on" text="Mission 1" textFill="#ffe46b">
          <font>
-            <Font name="Ink Free" size="74.0" />
+            <Font name="Segoe UI Bold" size="44.0" />
          </font>
-         <effect>
-            <Bloom threshold="0.0" />
-         </effect>
       </Label>
-      <Label fx:id="mission2On" layoutX="454.0" layoutY="220.0" onMouseClicked="#mission2" text="mission 2" textFill="#dbb44d" wrapText="true">
+      <Label fx:id="mission2On" alignment="CENTER" layoutX="415.0" layoutY="275.0" onMouseClicked="#mission2" prefWidth="370.0" styleClass="pvz-mission-on" text="Mission 2" textFill="#ffe46b">
          <font>
-            <Font name="Ink Free" size="74.0" />
+            <Font name="Segoe UI Bold" size="44.0" />
          </font>
-         <effect>
-            <Bloom threshold="0.0" />
-         </effect>
       </Label>
-      <Label fx:id="mission3On" layoutX="454.0" layoutY="321.0" onMouseClicked="#mission3" text="mission 3" textFill="#d3a135" wrapText="true">
+      <Label fx:id="mission3On" alignment="CENTER" layoutX="415.0" layoutY="395.0" onMouseClicked="#mission3" prefWidth="370.0" styleClass="pvz-mission-on" text="Mission 3" textFill="#ffe46b">
          <font>
-            <Font name="Ink Free" size="74.0" />
+            <Font name="Segoe UI Bold" size="44.0" />
          </font>
-         <effect>
-            <Bloom threshold="0.0" />
-         </effect>
       </Label>
-      <Label fx:id="mission2off" layoutX="454.0" layoutY="220.0" text="mission 2" textFill="#171510" wrapText="true">
+      <Label fx:id="mission2off" alignment="CENTER" layoutX="415.0" layoutY="275.0" prefWidth="370.0" styleClass="pvz-mission-off" text="Mission 2 (Locked)" textFill="#c0c0c0">
          <font>
-            <Font name="Ink Free" size="74.0" />
+            <Font name="Segoe UI Bold" size="30.0" />
          </font>
-         <effect>
-            <Bloom threshold="0.0" />
-         </effect>
       </Label>
-      <Label fx:id="mission3Off" layoutX="454.0" layoutY="321.0" text="mission 3" textFill="#070707" wrapText="true">
+      <Label fx:id="mission3Off" alignment="CENTER" layoutX="415.0" layoutY="395.0" prefWidth="370.0" styleClass="pvz-mission-off" text="Mission 3 (Locked)" textFill="#c0c0c0">
          <font>
-            <Font name="Ink Free" size="74.0" />
+            <Font name="Segoe UI Bold" size="30.0" />
          </font>
-         <effect>
-            <Bloom threshold="0.0" />
-         </effect>
       </Label>
    </children>
 </AnchorPane>

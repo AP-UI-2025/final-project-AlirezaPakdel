@@ -1,16 +1,13 @@
 package org.example.plantvszombies.Controller;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
-import javafx.stage.Stage;
 import org.example.plantvszombies.HelloApplication;
 
 public class SettingController {
@@ -26,6 +23,9 @@ public class SettingController {
 
     @FXML
     private CheckBox music;
+
+    @FXML
+    private CheckBox sfx;
 
     @FXML
     private Label password;
@@ -44,40 +44,65 @@ public class SettingController {
 
     @FXML
     void EditPassWord(MouseEvent event) {
-        PlayerController.updatePassword(HelloController.logInPlayer.getUserName(), testTxt.getText());
-        HelloController.logInPlayer = PlayerController.LogIn(HelloController.logInPlayer.getUserName(), testTxt.getText());
-        password.setText("PassWord : "+HelloController.logInPlayer.getPassword());
+        SoundManager.playClick();
+        String newPass = testTxt.getText() == null ? "" : testTxt.getText().trim();
+        if (newPass.isEmpty()) {
+            showWarn("Please enter a new password first.");
+            return;
+        }
+        PlayerController.updatePassword(HelloController.logInPlayer.getUserName(), newPass);
+        HelloController.logInPlayer = PlayerController.LogIn(HelloController.logInPlayer.getUserName(), newPass);
+        password.setText("Password : " + HelloController.logInPlayer.getPassword());
+        testTxt.clear();
     }
 
     @FXML
     void EditUserName(MouseEvent event) {
-        PlayerController.updateUsername(HelloController.logInPlayer.getUserName(), testTxt.getText());
-        HelloController.logInPlayer = PlayerController.LogIn(testTxt.getText() , HelloController.logInPlayer.getPassword());
-        userName.setText("UserName : "+HelloController.logInPlayer.getUserName());
+        SoundManager.playClick();
+        String newUser = testTxt.getText() == null ? "" : testTxt.getText().trim();
+        if (newUser.isEmpty()) {
+            showWarn("Please enter a new username first.");
+            return;
+        }
+        PlayerController.updateUsername(HelloController.logInPlayer.getUserName(), newUser);
+        HelloController.logInPlayer = PlayerController.LogIn(newUser, HelloController.logInPlayer.getPassword());
+        userName.setText("UserName : " + HelloController.logInPlayer.getUserName());
+        testTxt.clear();
+    }
+
+    private void showWarn(String message) {
+        HelloApplication.showAlert(Alert.AlertType.WARNING, "Settings", null, message, true);
     }
 
     @FXML
     void initialize() {
-        userName.setText("UserName : "+HelloController.logInPlayer.getUserName());
-        password.setText("PassWord : "+HelloController.logInPlayer.getPassword());
-        win.setText("Wins : " + HelloController.logInPlayer.getWin());
-        loss.setText("Loss : "+ HelloController.logInPlayer.getLoss());
-        score.setText("Score : "+ (HelloController.logInPlayer.getWin()*3-HelloController.logInPlayer.getLoss()));
-
-        if (MusicPlayer.isOn){
-            music.setSelected(true);
-        }else{
-            music.setSelected(false);
+        if (HelloController.logInPlayer != null) {
+            userName.setText("UserName : " + HelloController.logInPlayer.getUserName());
+            password.setText("Password : " + HelloController.logInPlayer.getPassword());
+            win.setText("Wins : " + HelloController.logInPlayer.getWin());
+            loss.setText("Losses : " + HelloController.logInPlayer.getLoss());
+            score.setText("Score : " + (HelloController.logInPlayer.getWin() * 3 - HelloController.logInPlayer.getLoss()));
         }
-        music.setOnMouseClicked(event -> {
-            if (!music.isSelected()) {
-                MusicPlayer.isOn = true;
-                MusicPlayer.getInstance().stop();
-            }else{
-                MusicPlayer.isOn = false;
+
+        music.setSelected(MusicPlayer.isOn);
+        music.setOnAction(event -> {
+            SoundManager.playClick();
+            if (music.isSelected()) {
                 MusicPlayer.getInstance().play();
+            } else {
+                MusicPlayer.getInstance().stop();
             }
         });
+
+        if (sfx != null) {
+            sfx.setSelected(SoundManager.getInstance().isSfxEnabled());
+            sfx.setOnAction(event -> {
+                SoundManager.getInstance().setSfxEnabled(sfx.isSelected());
+                if (sfx.isSelected()) {
+                    SoundManager.playClick();
+                }
+            });
+        }
 
         assert loss != null : "fx:id=\"loss\" was not injected: check your FXML file 'SettingView.fxml'.";
         assert music != null : "fx:id=\"music\" was not injected: check your FXML file 'SettingView.fxml'.";
@@ -86,14 +111,10 @@ public class SettingController {
         assert testTxt != null : "fx:id=\"testTxt\" was not injected: check your FXML file 'SettingView.fxml'.";
         assert userName != null : "fx:id=\"userName\" was not injected: check your FXML file 'SettingView.fxml'.";
         assert win != null : "fx:id=\"win\" was not injected: check your FXML file 'SettingView.fxml'.";
-
     }
 
-    public void GoBack(MouseEvent mouseEvent) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("HomePageView.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) win.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
+    public void GoBack(MouseEvent mouseEvent) {
+        SoundManager.playClick();
+        HelloApplication.switchView("HomePageView.fxml");
     }
 }

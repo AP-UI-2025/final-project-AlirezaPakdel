@@ -4,46 +4,51 @@
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="800.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantvszombies.Controller.HomePageController">
+<AnchorPane prefHeight="800.0" prefWidth="1200.0" stylesheets="@../../../styles/game.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantvszombies.Controller.HomePageController">
    <children>
-      <ImageView fitHeight="800.0" fitWidth="1379.0" pickOnBounds="true" preserveRatio="true">
+      <ImageView fitHeight="800.0" fitWidth="1200.0" pickOnBounds="true" preserveRatio="false">
          <image>
             <Image url="@../../../images/back1.png" />
          </image>
       </ImageView>
-      <ImageView fx:id="Seting" fitHeight="191.0" fitWidth="237.0" layoutX="6.0" layoutY="609.0" onMouseClicked="#GoToSetting" pickOnBounds="true" preserveRatio="true">
+      <ImageView fx:id="Seting" fitHeight="170.0" fitWidth="210.0" layoutX="22.0" layoutY="606.0" onMouseClicked="#GoToSetting" pickOnBounds="true" preserveRatio="true" styleClass="pvz-icon-btn">
          <image>
             <Image url="@../../../images/Setting.png" />
          </image>
       </ImageView>
-      <ImageView fx:id="NightMode" fitHeight="303.0" fitWidth="374.0" layoutX="237.0" layoutY="336.0" onMouseClicked="#GoToNightMode" pickOnBounds="true" preserveRatio="true">
+      <ImageView fx:id="NightMode" fitHeight="300.0" fitWidth="370.0" layoutX="220.0" layoutY="315.0" onMouseClicked="#GoToNightMode" pickOnBounds="true" preserveRatio="true" styleClass="pvz-icon-btn">
          <image>
             <Image url="@../../../images/NightMode2.png" />
          </image>
       </ImageView>
-      <ImageView fx:id="DayMode" fitHeight="303.0" fitWidth="380.0" layoutX="567.0" layoutY="336.0" onMouseClicked="#GoToDayMode" pickOnBounds="true" preserveRatio="true">
+      <ImageView fx:id="DayMode" fitHeight="300.0" fitWidth="370.0" layoutX="610.0" layoutY="315.0" onMouseClicked="#GoToDayMode" pickOnBounds="true" preserveRatio="true" styleClass="pvz-icon-btn">
          <image>
             <Image url="@../../../images/21.png" />
          </image>
       </ImageView>
-      <ImageView fx:id="Info" fitHeight="150.0" fitWidth="200.0" layoutX="3.0" layoutY="-6.0" onMouseClicked="#GoToUserInformation" pickOnBounds="true" preserveRatio="true">
+      <ImageView fx:id="Info" fitHeight="145.0" fitWidth="195.0" layoutX="16.0" layoutY="14.0" onMouseClicked="#GoToUserInformation" pickOnBounds="true" preserveRatio="true" styleClass="pvz-icon-btn">
          <image>
             <Image url="@../../../images/Info.png" />
          </image>
       </ImageView>
-      <ImageView fx:id="LogOut" fitHeight="78.0" fitWidth="61.0" layoutX="1097.0" layoutY="33.0" onMouseClicked="#LogOut" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@../../../images/warning.png" />
-         </image>
-      </ImageView>
-      <Label layoutX="1107.0" layoutY="87.0" text="LogOut">
-         <font>
-            <Font name="Franklin Gothic Heavy" size="12.0" />
-         </font>
-      </Label>
-      <ImageView fx:id="isNightModeUnlock" fitHeight="128.0" fitWidth="150.0" layoutX="329.0" layoutY="445.0" pickOnBounds="true" preserveRatio="true">
+      <VBox alignment="CENTER" layoutX="1076.0" layoutY="20.0" onMouseClicked="#LogOut" spacing="4.0" style="-fx-background-color: rgba(30,22,12,0.78); -fx-background-radius: 12; -fx-border-color: #d4a64a; -fx-border-width: 2; -fx-border-radius: 12; -fx-padding: 8 14 8 14; -fx-cursor: hand;">
+         <children>
+            <ImageView fx:id="LogOut" fitHeight="46.0" fitWidth="46.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../images/warning.png" />
+               </image>
+            </ImageView>
+            <Label text="Log Out" textFill="#ffe46b">
+               <font>
+                  <Font name="Segoe UI Bold" size="13.0" />
+               </font>
+            </Label>
+         </children>
+      </VBox>
+      <ImageView fx:id="isNightModeUnlock" fitHeight="128.0" fitWidth="150.0" layoutX="312.0" layoutY="424.0" mouseTransparent="true" pickOnBounds="true" preserveRatio="true">
          <image>
             <Image url="@../../../images/Eror.png" />
          </image>

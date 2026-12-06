@@ -9,21 +9,24 @@ import org.example.plantvszombies.Model.ResistantZombie;
 public class ScreenDoorZombie extends ResistantZombie {
     public ScreenDoorZombie(double y) {
         super(110, 2, 2);
-        Image image = new Image(getClass().getResource("/images/screenDoor.png").toExternalForm());
-        super.setImage(image);
-        ImageView imageView = new ImageView(image);
-        GameState.getInstance().getScreenDoorZombiesHealth().put(imageView , 50);
-        imageView.setFitHeight(120);
-        imageView.setFitWidth(110);
+        Image walk = new Image(getClass().getResource("/images/screenDoorWalk.gif").toExternalForm());
+        Image eat = new Image(getClass().getResource("/images/screenDoorEat.gif").toExternalForm());
+        setImage(walk);
+        setEatImage(eat);
+
+        ImageView imageView = new ImageView(walk);
+        GameState.getInstance().getScreenDoorZombiesHealth().put(imageView, 50);
+        imageView.setFitHeight(115);
+        imageView.setFitWidth(100);
         imageView.setPreserveRatio(true);
         imageView.setLayoutX(1100);
-        //imageView.setY(200);
         imageView.setLayoutY(y);
-        super.setImageView(imageView);
+        setImageView(imageView);
+
         GameState.getInstance().getZombies().add(imageView);
         GameState.getInstance().getZombiesHealth().put(imageView, getHealth());
         GameRoot.getInstance().getGamePane().getChildren().add(imageView);
         GameState.getInstance().getZombiesClass().put(imageView, this);
-        super.startMoving();
+        startMoving();
     }
 }

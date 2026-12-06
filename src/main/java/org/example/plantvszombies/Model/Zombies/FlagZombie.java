@@ -10,21 +10,23 @@ import org.example.plantvszombies.Model.SpecialZombie;
 public class FlagZombie extends SpecialZombie {
     public FlagZombie(double y) {
         super(60, 3, 2, SpecialAbility.Fast);
-        Image image = new Image(getClass().getResource("/images/flagZombie.gif").toExternalForm());
-        super.setImage(image);
-        ImageView imageView = new ImageView(image);
-        imageView.setFitHeight(140);
-        imageView.setFitWidth(130);
+        Image walk = new Image(getClass().getResource("/images/flagZombie.gif").toExternalForm());
+        Image eat = new Image(getClass().getResource("/images/flagEat.gif").toExternalForm());
+        setImage(walk);
+        setEatImage(eat);
+
+        ImageView imageView = new ImageView(walk);
+        imageView.setFitHeight(120);
+        imageView.setFitWidth(105);
         imageView.setPreserveRatio(true);
         imageView.setLayoutX(1100);
-        //imageView.setY(200);
-        imageView.setLayoutY(y);
-        super.setImageView(imageView);
+        imageView.setLayoutY(y - 5);
+        setImageView(imageView);
+
         GameState.getInstance().getZombies().add(imageView);
         GameState.getInstance().getZombiesHealth().put(imageView, getHealth());
         GameRoot.getInstance().getGamePane().getChildren().add(imageView);
         GameState.getInstance().getZombiesClass().put(imageView, this);
-
-        super.startMoving();
+        startMoving();
     }
 }

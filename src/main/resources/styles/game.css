@@ -1,0 +1,111 @@
+.pvz-card {
+    -fx-background-color: rgba(24, 34, 20, 0.84);
+    -fx-background-radius: 18;
+    -fx-border-color: #d4a64a;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 18, 0.25, 0, 6);
+}
+
+.pvz-input {
+    -fx-background-color: rgba(255, 250, 235, 0.95);
+    -fx-background-radius: 12;
+    -fx-border-color: #8b6a2b;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 8 14 8 14;
+    -fx-text-fill: #232323;
+    -fx-prompt-text-fill: #6e6a5c;
+}
+
+.pvz-input:focused {
+    -fx-border-color: #ffd54f;
+    -fx-effect: dropshadow(gaussian, rgba(255, 213, 79, 0.55), 8, 0.2, 0, 0);
+}
+
+.pvz-btn-gold {
+    -fx-background-color: linear-gradient(to bottom, #ffd54f, #e5a00d);
+    -fx-text-fill: #2c1b06;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-border-color: #7c4d00;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 8, 0.2, 0, 3);
+}
+
+.pvz-btn-gold:hover {
+    -fx-background-color: linear-gradient(to bottom, #ffe082, #f5b41e);
+}
+
+.pvz-btn-green {
+    -fx-background-color: linear-gradient(to bottom, #66bb6a, #2e7d32);
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-border-color: #1b4d1e;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 8, 0.2, 0, 3);
+}
+
+.pvz-btn-green:hover {
+    -fx-background-color: linear-gradient(to bottom, #81c784, #388e3c);
+}
+
+.pvz-mission-on {
+    -fx-background-color: rgba(45, 72, 30, 0.85);
+    -fx-background-radius: 16;
+    -fx-border-color: #e6be53;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 16;
+    -fx-padding: 8 28 8 28;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 12, 0.25, 0, 4);
+}
+
+.pvz-mission-on:hover {
+    -fx-background-color: rgba(65, 102, 42, 0.94);
+    -fx-border-color: #ffe47a;
+}
+
+.pvz-mission-off {
+    -fx-background-color: rgba(30, 30, 30, 0.72);
+    -fx-background-radius: 16;
+    -fx-border-color: #666666;
+    -fx-border-width: 2;
+    -fx-border-radius: 16;
+    -fx-padding: 8 28 8 28;
+    -fx-opacity: 0.75;
+}
+
+.pvz-icon-btn {
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 12, 0.25, 0, 4);
+}
+
+.pvz-icon-btn:hover {
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+.pvz-list .list-cell {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 8;
+    -fx-text-fill: #f5f0d8;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 14 10 14;
+    -fx-border-insets: 3;
+    -fx-background-insets: 3;
+}
+
+.pvz-list .list-cell:selected {
+    -fx-background-color: rgba(255, 213, 79, 0.35);
+    -fx-border-color: #ffd54f;
+    -fx-border-radius: 8;
+    -fx-text-fill: #ffe885;
+}

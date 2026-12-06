@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
@@ -7,62 +8,92 @@
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="800.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantvszombies.Controller.SettingController">
+<AnchorPane prefHeight="800.0" prefWidth="1200.0" stylesheets="@../../../styles/game.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantvszombies.Controller.SettingController">
    <children>
-      <ImageView fitHeight="800.0" fitWidth="1557.0" pickOnBounds="true" preserveRatio="true">
+      <ImageView fitHeight="800.0" fitWidth="1200.0" pickOnBounds="true" preserveRatio="false">
          <image>
             <Image url="@../../../images/settingbg.png" />
          </image>
       </ImageView>
-      <VBox layoutX="112.0" layoutY="124.0" prefHeight="393.0" prefWidth="272.0" spacing="5.0">
+      <VBox layoutX="68.0" layoutY="84.0" prefWidth="380.0" spacing="12.0" styleClass="pvz-card">
+         <padding>
+            <Insets bottom="26.0" left="26.0" right="26.0" top="22.0" />
+         </padding>
          <children>
-            <CheckBox fx:id="music" mnemonicParsing="false" prefHeight="56.0" prefWidth="132.0" text="music">
+            <Label text="SETTINGS &amp; PROFILE" textFill="#ffe46b">
                <font>
-                  <Font name="Ink Free" size="28.0" />
-               </font>
-            </CheckBox>
-            <Label fx:id="userName" text="Label">
-               <font>
-                  <Font name="Ink Free" size="30.0" />
+                  <Font name="Segoe UI Bold" size="24.0" />
                </font>
             </Label>
-            <Label fx:id="password" text="Label">
+            <HBox spacing="24.0">
+               <children>
+                  <CheckBox fx:id="music" mnemonicParsing="false" text="Music" textFill="#f5f0d8">
+                     <font>
+                        <Font name="Segoe UI Bold" size="18.0" />
+                     </font>
+                  </CheckBox>
+                  <CheckBox fx:id="sfx" mnemonicParsing="false" text="Sound FX" textFill="#f5f0d8">
+                     <font>
+                        <Font name="Segoe UI Bold" size="18.0" />
+                     </font>
+                  </CheckBox>
+               </children>
+            </HBox>
+            <Label fx:id="userName" text="UserName :" textFill="#ffffff">
                <font>
-                  <Font name="Ink Free" size="30.0" />
+                  <Font name="Segoe UI Bold" size="20.0" />
                </font>
             </Label>
-            <Label fx:id="win" text="Label">
+            <Label fx:id="password" text="Password :" textFill="#ffffff">
                <font>
-                  <Font name="Ink Free" size="30.0" />
+                  <Font name="Segoe UI Bold" size="20.0" />
                </font>
             </Label>
-            <Label fx:id="loss" text="Label">
+            <Label fx:id="win" text="Wins :" textFill="#a5d6a7">
                <font>
-                  <Font name="Ink Free" size="30.0" />
+                  <Font name="Segoe UI Bold" size="20.0" />
                </font>
             </Label>
-            <Label fx:id="score" text="Label">
+            <Label fx:id="loss" text="Losses :" textFill="#ef9a9a">
                <font>
-                  <Font name="Ink Free" size="30.0" />
+                  <Font name="Segoe UI Bold" size="20.0" />
+               </font>
+            </Label>
+            <Label fx:id="score" text="Score :" textFill="#ffe082">
+               <font>
+                  <Font name="Segoe UI Bold" size="20.0" />
+               </font>
+            </Label>
+            <TextField fx:id="testTxt" prefHeight="40.0" promptText="New username or password..." styleClass="pvz-input">
+               <font>
+                  <Font size="15.0" />
+               </font>
+            </TextField>
+            <HBox spacing="14.0">
+               <children>
+                  <Button mnemonicParsing="false" onMouseClicked="#EditUserName" prefHeight="38.0" prefWidth="156.0" styleClass="pvz-btn-green" text="Update Username" />
+                  <Button mnemonicParsing="false" onMouseClicked="#EditPassWord" prefHeight="38.0" prefWidth="156.0" styleClass="pvz-btn-gold" text="Update Password" />
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+      <VBox alignment="CENTER" layoutX="1078.0" layoutY="685.0" onMouseClicked="#GoBack" spacing="2.0" style="-fx-background-color: rgba(30,22,12,0.85); -fx-background-radius: 12; -fx-border-color: #d4a64a; -fx-border-width: 2; -fx-border-radius: 12; -fx-padding: 6 14 6 14; -fx-cursor: hand;">
+         <children>
+            <ImageView fx:id="BackBtn" fitHeight="48.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../images/Check2.png" />
+               </image>
+            </ImageView>
+            <Label text="Back" textFill="#ffe46b">
+               <font>
+                  <Font name="Segoe UI Bold" size="14.0" />
                </font>
             </Label>
          </children>
       </VBox>
-      <TextField fx:id="testTxt" layoutX="66.0" layoutY="596.0" prefHeight="25.0" prefWidth="261.0" />
-      <Button layoutX="77.0" layoutY="641.0" mnemonicParsing="false" onMouseClicked="#EditUserName" text="Edit UserName" />
-      <Button layoutX="219.0" layoutY="641.0" mnemonicParsing="false" onMouseClicked="#EditPassWord" prefHeight="25.0" prefWidth="95.0" text="Edit PassWord" />
-      <ImageView fx:id="BackBtn" fitHeight="68.0" fitWidth="92.0" layoutX="1101.0" layoutY="687.0" onMouseClicked="#GoBack" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@../../../images/Check2.png" />
-         </image>
-      </ImageView>
-      <Label layoutX="1121.0" layoutY="744.0" prefHeight="26.0" prefWidth="44.0" text="Back">
-         <font>
-            <Font name="Franklin Gothic Heavy" size="16.0" />
-         </font>
-      </Label>
    </children>
 </AnchorPane>

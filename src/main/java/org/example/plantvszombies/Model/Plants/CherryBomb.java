@@ -8,26 +8,27 @@ import javafx.util.Duration;
 import org.example.plantvszombies.Model.DestructionType;
 import org.example.plantvszombies.Model.ExplosivePlant;
 import org.example.plantvszombies.Model.Game.GameRoot;
-import org.example.plantvszombies.Model.Game.GameState;
+import org.example.plantvszombies.Model.Game.TimelineManager;
 
 public class CherryBomb extends ExplosivePlant {
-    public CherryBomb(double row, double col , int x, int y) {
+    public CherryBomb(double row, double col, int x, int y) {
         super(150, "CherryBomb", 9, 9, DestructionType.Square, x, y);
         Image image = new Image(getClass().getResource("/images/cherry_BeforeExplode.gif").toExternalForm());
         ImageView imageView = new ImageView(image);
         imageView.setFitHeight(70);
-        imageView.setFitWidth(60);
+        imageView.setFitWidth(65);
         imageView.setPreserveRatio(true);
         imageView.setLayoutX(col);
         imageView.setLayoutY(row);
-        super.setImageView(imageView);
+        setImageView(imageView);
         setRow(row);
         setCol(col);
         GameRoot.getInstance().getGamePane().getChildren().add(imageView);
-        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
-            super.Explosion();
-        }));
-        timeline.play();
-    }
 
+        Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> Explosion()));
+        timeline.setCycleCount(1);
+        timeline.play();
+        TimelineManager.getInstance().add(timeline);
+        getAllTimelines().add(timeline);
+    }
 }

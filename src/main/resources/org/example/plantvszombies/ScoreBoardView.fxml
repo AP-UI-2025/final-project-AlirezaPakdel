@@ -1,30 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
-<AnchorPane prefHeight="800.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantvszombies.Controller.ScoreBoardController">
+<AnchorPane prefHeight="800.0" prefWidth="1200.0" stylesheets="@../../../styles/game.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.plantvszombies.Controller.ScoreBoardController">
    <children>
-      <ImageView fitHeight="800.0" fitWidth="1556.0" pickOnBounds="true" preserveRatio="true">
+      <ImageView fitHeight="800.0" fitWidth="1200.0" pickOnBounds="true" preserveRatio="false">
          <image>
             <Image url="@../../../images/night222222222.png" />
          </image>
       </ImageView>
-      <ListView fx:id="PlayersList" layoutX="443.0" layoutY="76.0" prefHeight="648.0" prefWidth="314.0" style="-fx-background-color: transparent;" />
-      <ImageView fx:id="BackBtn" fitHeight="68.0" fitWidth="92.0" layoutX="1111.0" layoutY="697.0" onMouseClicked="#GoBack" pickOnBounds="true" preserveRatio="true">
-         <image>
-            <Image url="@../../../images/Check2.png" />
-         </image>
-      </ImageView>
-      <Label layoutX="1131.0" layoutY="754.0" prefHeight="26.0" prefWidth="44.0" text="Back" textFill="#ffcc00">
-         <font>
-            <Font name="Franklin Gothic Heavy" size="16.0" />
-         </font>
-      </Label>
+      <VBox alignment="TOP_CENTER" layoutX="330.0" layoutY="55.0" prefHeight="690.0" prefWidth="540.0" spacing="14.0" styleClass="pvz-card">
+         <padding>
+            <Insets bottom="20.0" left="22.0" right="22.0" top="20.0" />
+         </padding>
+         <children>
+            <Label text="LEADERBOARD" textFill="#ffe46b">
+               <font>
+                  <Font name="Segoe UI Bold" size="30.0" />
+               </font>
+            </Label>
+            <ListView fx:id="PlayersList" prefHeight="600.0" prefWidth="496.0" style="-fx-background-color: transparent; -fx-control-inner-background: transparent;" styleClass="pvz-list" />
+         </children>
+      </VBox>
+      <VBox alignment="CENTER" layoutX="1078.0" layoutY="685.0" onMouseClicked="#GoBack" spacing="2.0" style="-fx-background-color: rgba(20,24,42,0.85); -fx-background-radius: 12; -fx-border-color: #d4a64a; -fx-border-width: 2; -fx-border-radius: 12; -fx-padding: 6 14 6 14; -fx-cursor: hand;">
+         <children>
+            <ImageView fx:id="BackBtn" fitHeight="48.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../images/Check2.png" />
+               </image>
+            </ImageView>
+            <Label text="Back" textFill="#ffe46b">
+               <font>
+                  <Font name="Segoe UI Bold" size="14.0" />
+               </font>
+            </Label>
+         </children>
+      </VBox>
    </children>
 </AnchorPane>

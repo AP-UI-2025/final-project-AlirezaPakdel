@@ -1,6 +1,7 @@
 package org.example.plantvszombies.Model;
 
 import javafx.scene.image.ImageView;
+import org.example.plantvszombies.Controller.SoundManager;
 import org.example.plantvszombies.Model.Game.GameRoot;
 import org.example.plantvszombies.Model.Game.GameState;
 
@@ -12,18 +13,17 @@ public class ExplosivePlant extends Plant {
     private int destructionRange;
     private DestructionType destructionType;
 
-
-    public ExplosivePlant(int solarCost, String plantName , int destructionPower, int destructionRange, DestructionType destructionType , int x , int y ) {
-        super(solarCost, plantName , x, y);
+    public ExplosivePlant(int solarCost, String plantName, int destructionPower, int destructionRange, DestructionType destructionType, int x, int y) {
+        super(solarCost, plantName, x, y);
         this.destructionPower = destructionPower;
         this.destructionRange = destructionRange;
         this.destructionType = destructionType;
     }
 
     public void Explosion() {
-
-        if (destructionType==DestructionType.Square) {
-            List<ImageView> imageViews = new ArrayList<ImageView>();
+        if (destructionType == DestructionType.Square) {
+            SoundManager.playExplosion();
+            List<ImageView> targets = new ArrayList<>();
 
             double centerX = getCol() + this.getImageView().getBoundsInParent().getWidth() / 2;
             double centerY = getRow() + this.getImageView().getBoundsInParent().getHeight() / 2;
@@ -33,46 +33,49 @@ public class ExplosivePlant extends Plant {
             double minY = centerY - GameRoot.getInstance().getTILE_HEIGHT() * 1.5;
             double maxY = centerY + GameRoot.getInstance().getTILE_HEIGHT() * 1.5;
 
-            int plantX = getX();
-            int plantY = getY();
-            for (ImageView zombieView : GameState.getInstance().getZombies()) {
+            for (ImageView zombieView : new ArrayList<>(GameState.getInstance().getZombies())) {
                 double zx = zombieView.getLayoutX() + zombieView.getBoundsInParent().getWidth() / 2;
                 double zy = zombieView.getLayoutY() + zombieView.getBoundsInParent().getHeight() / 2;
                 if (zx >= minX && zx <= maxX && zy >= minY && zy <= maxY) {
-                    imageViews.add(zombieView);
-                    GameState.getInstance().getZombiesClass().get(zombieView).getBorn();
+                    targets.add(zombieView);
                 }
             }
-            GameRoot.getInstance().getGamePane().getChildren().remove(this.getImageView());
-            GameRoot.getInstance().setPlantPlaced(plantX, plantY, false);
-
-
-            for (ImageView zombieView : imageViews) {
+            for (ImageView zombieView : targets) {
+                Zombie z = GameState.getInstance().getZombiesClass().get(zombieView);
+                if (z != null) {
+                    z.getBorn();
+                }
                 GameState.getInstance().getZombies().remove(zombieView);
             }
-        }
-
-        if (destructionType==DestructionType.SquareIce) {
-            for (ImageView zombieView : GameState.getInstance().getZombies()) {
-                GameState.getInstance().getZombiesClass().get(zombieView).getIce();
-                GameRoot.getInstance().getGamePane().getChildren().remove(this.getImageView());
-                GameRoot.getInstance().setPlantPlaced(getX(), getY(), false);
+            removeExplosivePlant();
+        } else if (destructionType == DestructionType.SquareIce) {
+            SoundManager.playFreeze();
+            for (ImageView zombieView : new ArrayList<>(GameState.getInstance().getZombies())) {
+                Zombie z = GameState.getInstance().getZombiesClass().get(zombieView);
+                if (z != null) {
+                    z.getIce();
+                }
             }
-        }
-
-        if (destructionType==DestructionType.AllInFire) {
-            for (ImageView zombieView : GameState.getInstance().getZombies()) {
-                GameState.getInstance().getZombiesClass().get(zombieView).getBorn();
+            removeExplosivePlant();
+        } else if (destructionType == DestructionType.AllInFire) {
+            SoundManager.playExplosion();
+            for (ImageView zombieView : new ArrayList<>(GameState.getInstance().getZombies())) {
+                Zombie z = GameState.getInstance().getZombiesClass().get(zombieView);
+                if (z != null) {
+                    z.getBorn();
+                }
             }
-            GameRoot.getInstance().setPlantPlaced(getX(), getY(), false);
-            GameRoot.getInstance().getGamePane().getChildren().remove(this.getImageView());
-            GameState.getInstance().getZombies().removeAll(GameState.getInstance().getZombies());
+            GameState.getInstance().getZombies().clear();
+            removeExplosivePlant();
         }
-
     }
 
-
-
+    private void removeExplosivePlant() {
+        GameRoot.getInstance().getGamePane().getChildren().remove(this.getImageView());
+        GameRoot.getInstance().setPlantPlaced(getX(), getY(), false);
+        GameState.getInstance().getPlants().remove(this.getImageView());
+        GameState.getInstance().getPlantsClass().remove(this.getImageView());
+    }
 
     public int getDestructionPower() {
         return destructionPower;

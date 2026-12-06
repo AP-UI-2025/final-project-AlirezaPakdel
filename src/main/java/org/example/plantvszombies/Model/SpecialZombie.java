@@ -3,30 +3,50 @@ package org.example.plantvszombies.Model;
 import javafx.scene.image.Image;
 import org.example.plantvszombies.Model.Game.GameState;
 
-public class SpecialZombie extends Zombie{
+public class SpecialZombie extends Zombie {
     private SpecialAbility ability;
-    Image Angry;
+    private Image angry;
+    private Image angryEat;
+    private boolean enraged = false;
 
-    public Image getAngry() {
-        return Angry;
-    }
-
-    public void setAngry(Image angry) {
-        Angry = angry;
-    }
-
-    public SpecialZombie(int health, int speed, int damage , SpecialAbility ability) {
+    public SpecialZombie(int health, int speed, int damage, SpecialAbility ability) {
         super(health, speed, damage);
         this.ability = ability;
     }
 
+    public Image getAngry() {
+        return angry;
+    }
+
+    public void setAngry(Image angry) {
+        this.angry = angry;
+    }
+
+    public Image getAngryEat() {
+        return angryEat;
+    }
+
+    public void setAngryEat(Image angryEat) {
+        this.angryEat = angryEat;
+    }
+
     public void UseAbility() {
-        if (GameState.getInstance().getZombiesHealth().get(super.getImageView())!=null) {
-            if (GameState.getInstance().getZombiesHealth().get(super.getImageView()) <= 100) {
-                if (super.getImageView().getImage() != Angry) {
-                    super.getImageView().setImage(Angry);
-                    setSpeed(5);
-                }
+        if (enraged || isDead()) {
+            return;
+        }
+        Integer hp = GameState.getInstance().getZombiesHealth().get(getImageView());
+        if (hp != null && hp <= 100 && angry != null) {
+            enraged = true;
+            setImage(angry);
+            if (angryEat != null) {
+                setEatImage(angryEat);
+            }
+            setBaseSpeed(4);
+            setSpeed(4);
+            if (isEating()) {
+                setGifImageEat();
+            } else {
+                setGifImage();
             }
         }
     }
