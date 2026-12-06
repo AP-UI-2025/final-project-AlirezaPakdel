@@ -11,83 +11,60 @@ import org.example.plantvszombies.Model.Game.GameState;
 import org.example.plantvszombies.Model.Game.TimelineManager;
 import org.example.plantvszombies.Model.WarriorPlant;
 
+import java.util.ArrayList;
+
 public class ScaredyShroom extends WarriorPlant {
-    public ScaredyShroom(double row, double col , int x , int y) {
-        super(25, "Scar" , 10, 3, BulletType.Smoke, x, y);
-        Image image = new Image(getClass().getResource("/images/scaredy-shroom.gif").toExternalForm());
-        Image image2 = new Image(getClass().getResource("/images/scaredy-shroom-hide.gif").toExternalForm());
-        ImageView imageView = new ImageView(image);
-        imageView.setFitHeight(60);
-        imageView.setFitWidth(50);
+    public ScaredyShroom(double row, double col, int x, int y) {
+        super(25, "ScaredyShroom", 10, 3, BulletType.Smoke, x, y);
+        Image normalImage = new Image(getClass().getResource("/images/scaredy-shroom.gif").toExternalForm());
+        Image hideImage = new Image(getClass().getResource("/images/scaredy-shroom-hide.gif").toExternalForm());
+        ImageView imageView = new ImageView(normalImage);
+        imageView.setFitHeight(68);
+        imageView.setFitWidth(56);
         imageView.setPreserveRatio(true);
         imageView.setLayoutX(col);
-        imageView.setLayoutY(row);
-        super.setImageView(imageView);
+        imageView.setLayoutY(row + 4);
+        setImageView(imageView);
         GameState.getInstance().getPlants().add(imageView);
         GameState.getInstance().getPlantsHealth().put(imageView, 5);
         setRow(row);
         setCol(col);
         GameRoot.getInstance().getGamePane().getChildren().add(imageView);
-        StartPeaShooter();
 
-        Timeline timeline = new Timeline(new KeyFrame(Duration.millis(500), e -> {
-            if (IsAnyBodyHere()){
-                if (super.getImageView().getImage()!=image2){
-                    getImageView().setImage(image2);
+        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(1.0), event -> {
+            if (isZombieNearby()) {
+                if (getImageView().getImage() != hideImage) {
+                    getImageView().setImage(hideImage);
                 }
-            }else{
-                if (super.getImageView().getImage()!=image){
-                    getImageView().setImage(image);
-                }
-            }
-        }));
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.play();
-    }
-
-
-    private void StartPeaShooter() {
-        Timeline shooter = new Timeline(new KeyFrame(Duration.seconds(1.5), event -> {
-            if (IsAnyBodyHere()){
+                stopShooting();
                 return;
             }
-            boolean zombieInRow = false;
-            for (ImageView zombie : GameState.getInstance().getZombies()) {
-                if (Math.abs(zombie.getLayoutY()  - getRow()) <= 30) {
-                    zombieInRow = true;
-                    break;
-                }
+            if (getImageView().getImage() != normalImage) {
+                getImageView().setImage(normalImage);
             }
-
-            if (zombieInRow) {
-                if (super.getShootTimeline() == null) {
+            if (isZombieAheadInRow()) {
+                if (getShootTimeline() == null) {
                     startShooting();
                 }
             } else {
-                if (super.getShootTimeline() != null) {
-                    super.getShootTimeline().stop();
-                    super.setShootTimeline(null);
-                }
+                stopShooting();
             }
         }));
         shooter.setCycleCount(Timeline.INDEFINITE);
         shooter.play();
         TimelineManager.getInstance().add(shooter);
-        super.getAllTimelines().add(shooter);
+        getAllTimelines().add(shooter);
     }
 
-    private boolean IsAnyBodyHere(){
-        double centerX = getCol() + this.getImageView().getBoundsInParent().getWidth() / 2;
-        double centerY = getRow() + this.getImageView().getBoundsInParent().getHeight() / 2;
-
+    private boolean isZombieNearby() {
+        double centerX = getCol() + getImageView().getBoundsInParent().getWidth() / 2;
+        double centerY = getRow() + getImageView().getBoundsInParent().getHeight() / 2;
         double minX = centerX - GameRoot.getInstance().getTILE_WIDTH() * 1.5;
         double maxX = centerX + GameRoot.getInstance().getTILE_WIDTH() * 1.5;
-        double minY = centerY - GameRoot.getInstance().getTILE_HEIGHT() * 1.5;
-        double maxY = centerY + GameRoot.getInstance().getTILE_HEIGHT() * 1.5;
+        double minY = centerY - GameRoot.getInstance().getTILE_HEIGHT() * 1.2;
+        double maxY = centerY + GameRoot.getInstance().getTILE_HEIGHT() * 1.2;
 
-        int plantX = getX();
-        int plantY = getY();
-        for (ImageView zombieView : GameState.getInstance().getZombies()) {
+        for (ImageView zombieView : new ArrayList<>(GameState.getInstance().getZombies())) {
             double zx = zombieView.getLayoutX() + zombieView.getBoundsInParent().getWidth() / 2;
             double zy = zombieView.getLayoutY() + zombieView.getBoundsInParent().getHeight() / 2;
             if (zx >= minX && zx <= maxX && zy >= minY && zy <= maxY) {

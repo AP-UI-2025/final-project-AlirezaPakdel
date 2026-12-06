@@ -1,20 +1,12 @@
 package org.example.plantvszombies.Controller;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.ResourceBundle;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.media.MediaPlayer;
-import javafx.scene.media.Media;
-import javafx.stage.Stage;
 import org.example.plantvszombies.HelloApplication;
-import org.example.plantvszombies.Model.Player;
 
+import java.net.URL;
+import java.util.ResourceBundle;
 
 public class HomePageController {
 
@@ -40,70 +32,47 @@ public class HomePageController {
     private ImageView Seting;
 
     @FXML
-    void GoToDayMode(MouseEvent event) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("DayModeView.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) DayMode.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
+    void GoToDayMode(MouseEvent event) {
+        SoundManager.playClick();
+        HelloApplication.switchView("DayModeView.fxml");
     }
 
     @FXML
-    void GoToNightMode(MouseEvent event) throws IOException {
-        if (HelloController.logInPlayer.getLevel()>2) {
-            FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("NightModeView.fxml"));
-            Scene scene = new Scene(loader.load());
-            Stage stage = (Stage) DayMode.getScene().getWindow();
-            stage.setScene(scene);
-            stage.show();
+    void GoToNightMode(MouseEvent event) {
+        if (HelloController.logInPlayer != null && HelloController.logInPlayer.getLevel() > 2) {
+            SoundManager.playClick();
+            HelloApplication.switchView("NightModeView.fxml");
         }
     }
 
     @FXML
-    void GoToSetting(MouseEvent event) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("SettingView.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) Info.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
+    void GoToSetting(MouseEvent event) {
+        SoundManager.playClick();
+        HelloApplication.switchView("SettingView.fxml");
     }
 
     @FXML
-    void GoToUserInformation(MouseEvent event) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("ScoreBoardView.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) Info.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
+    void GoToUserInformation(MouseEvent event) {
+        SoundManager.playClick();
+        HelloApplication.switchView("ScoreBoardView.fxml");
+    }
+
+    public void LogOut(MouseEvent mouseEvent) {
+        SoundManager.playClick();
+        HelloController.logInPlayer = null;
+        HelloApplication.switchView("hello-view.fxml");
     }
 
     @FXML
     void initialize() {
-
-        /*String musicPath = getClass().getResource("/music/Moongrains.mp3").toExternalForm();
-        Media backgroundMusic = new Media(musicPath);
-        MediaPlayer mediaPlayer = new MediaPlayer(backgroundMusic);
-        mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-        mediaPlayer.play();
-*/
-        if (HelloController.logInPlayer.getLevel()>2){
+        MusicPlayer.getInstance().playMenu();
+        if (HelloController.logInPlayer != null && HelloController.logInPlayer.getLevel() > 2) {
             isNightModeUnlock.setVisible(false);
         }
-
 
         assert DayMode != null : "fx:id=\"DayMode\" was not injected: check your FXML file 'HomePageView.fxml'.";
         assert Info != null : "fx:id=\"Info\" was not injected: check your FXML file 'HomePageView.fxml'.";
         assert NightMode != null : "fx:id=\"NightMode\" was not injected: check your FXML file 'HomePageView.fxml'.";
         assert Seting != null : "fx:id=\"Seting\" was not injected: check your FXML file 'HomePageView.fxml'.";
-
-    }
-
-    public void LogOut(MouseEvent mouseEvent) throws IOException {
-        HelloController.logInPlayer=null;
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) DayMode.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
     }
 }

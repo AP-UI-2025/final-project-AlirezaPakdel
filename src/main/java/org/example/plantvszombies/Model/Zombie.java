@@ -1,35 +1,64 @@
 package org.example.plantvszombies.Model;
 
+import javafx.animation.FadeTransition;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.effect.ColorAdjust;
+import javafx.scene.effect.Effect;
+import javafx.scene.effect.Light;
+import javafx.scene.effect.Lighting;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.paint.Stop;
-import javafx.stage.Stage;
+import javafx.scene.paint.Color;
 import javafx.util.Duration;
 import org.example.plantvszombies.Controller.HelloController;
+import org.example.plantvszombies.Controller.MusicPlayer;
 import org.example.plantvszombies.Controller.PlayerController;
+import org.example.plantvszombies.Controller.SoundManager;
 import org.example.plantvszombies.HelloApplication;
 import org.example.plantvszombies.Model.Game.GameRoot;
 import org.example.plantvszombies.Model.Game.GameState;
 import org.example.plantvszombies.Model.Game.TimelineManager;
 
-import java.io.IOException;
+import java.util.ArrayList;
 
 public class Zombie {
     private int health;
     private int speed;
+    private int baseSpeed;
     private int damage;
     private ImageView imageView;
+    private ImageView iceTrapView;
     private Timeline moveTimeline;
+    private Timeline eatTimeline;
+    private boolean eating = false;
+    private boolean dead = false;
+    private boolean burning = false;
+    private boolean frozen = false;
     private boolean hasReachedHouse = false;
     private Image image;
     private Image eatImage;
     private Image bourn = new Image(HelloApplication.class.getResourceAsStream("/images/born.gif"));
+    private Image deathImage = new Image(HelloApplication.class.getResourceAsStream("/images/zombieDeath.gif"));
+
+    public void setDeathImage(Image deathImage) {
+        this.deathImage = deathImage;
+    }
+
+    public Image getDeathImage() {
+        return deathImage;
+    }
+
+    public void onDamage(int remainingHp) {
+    }
+
+    public Zombie(int health, int speed, int damage) {
+        this.health = health;
+        this.speed = speed;
+        this.baseSpeed = speed;
+        this.damage = damage;
+    }
 
     public Image getBourn() {
         return bourn;
@@ -47,6 +76,10 @@ public class Zombie {
         return image;
     }
 
+    public void setImage(Image image) {
+        this.image = image;
+    }
+
     public Image getEatImage() {
         return eatImage;
     }
@@ -55,10 +88,20 @@ public class Zombie {
         this.eatImage = eatImage;
     }
 
-    public Zombie(int health, int speed, int damage) {
-        this.health = health;
-        this.speed = speed;
-        this.damage = damage;
+    public boolean isEating() {
+        return eating;
+    }
+
+    public boolean isDead() {
+        return dead;
+    }
+
+    public int getBaseSpeed() {
+        return baseSpeed;
+    }
+
+    public void setBaseSpeed(int baseSpeed) {
+        this.baseSpeed = baseSpeed;
     }
 
     public void startMoving() {
@@ -69,6 +112,9 @@ public class Zombie {
     }
 
     private void moveZombie() {
+        if (dead || burning || frozen || eating) {
+            return;
+        }
 
         Integer zombieHP = GameState.getInstance().getZombiesHealth().get(imageView);
         if (zombieHP == null || zombieHP <= 0) {
@@ -79,124 +125,288 @@ public class Zombie {
         for (LawnMower mower : GameRoot.getInstance().mowers) {
             mower.checkCollisionWithZombie(imageView);
         }
+        if (dead) {
+            return;
+        }
 
-        boolean isEating = false;
-        for (ImageView image : GameState.getInstance().getPlants()) {
-            if (imageView.getBoundsInParent().intersects(image.getBoundsInParent())) {
-                isEating = true;
-                moveTimeline.stop();
-                setGifImageEat();
-                Timeline eat = new Timeline(new KeyFrame(Duration.seconds(speed) , event -> eatPlant(image)));
-                eat.setCycleCount(Timeline.INDEFINITE);
-                eat.play();
+        ImageView targetPlant = null;
+        double zombieBottom = imageView.getLayoutY() + imageView.getFitHeight();
+        for (ImageView plant : new ArrayList<>(GameState.getInstance().getPlants())) {
+            double plantBottom = plant.getLayoutY() + plant.getFitHeight();
+            if (Math.abs(zombieBottom - plantBottom) <= 60
+                    && imageView.getBoundsInParent().intersects(plant.getBoundsInParent())) {
+                targetPlant = plant;
+                break;
             }
         }
-        if (!isEating) {
-            imageView.setLayoutX(imageView.getLayoutX() - speed);
+
+        if (targetPlant != null) {
+            startEating(targetPlant);
+            return;
         }
 
-        if ( imageView.getLayoutX()  < 150) {
-            if (!hasReachedHouse) {
-                hasReachedHouse = true;
-                if (!GameState.isIsGameOver()) {
-                    GameState.getInstance().setIsGameOver(true);
-                    System.out.println("Zombie reached the house. Game Over!" + imageView.getLayoutX());
-                    TimelineManager.getInstance().stopAll();
+        imageView.setLayoutX(imageView.getLayoutX() - speed);
+
+        if (imageView.getLayoutX() < 150 && !hasReachedHouse) {
+            hasReachedHouse = true;
+            if (!GameState.isIsGameOver()) {
+                GameState.setIsGameOver(true);
+                SoundManager.playLose();
+                TimelineManager.getInstance().clear();
+                MusicPlayer.getInstance().playMenu();
+                if (HelloController.logInPlayer != null) {
                     PlayerController.increaseLoses(HelloController.logInPlayer.getUserName());
-                    HelloController.logInPlayer = PlayerController.LogIn(HelloController.logInPlayer.getUserName(), HelloController.logInPlayer.getPassword());
-
-                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                    alert.setTitle("Zombie");
-                    alert.setHeaderText("Zombie reached!");
-                    alert.setContentText("You Dead");
-                    alert.show();
-
-                    FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("HomePageView.fxml"));
-                    Scene scene;
-                    try {
-                        scene = new Scene(loader.load());
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    }
-                    Stage stage = (Stage) GameRoot.getInstance().getGamePane().getScene().getWindow();
-
-                    if (scene != null) {
-                        stage.setScene(scene);
-                        stage.show();
-                    }
+                    HelloController.logInPlayer = PlayerController.LogIn(
+                            HelloController.logInPlayer.getUserName(),
+                            HelloController.logInPlayer.getPassword()
+                    );
                 }
+
+                HelloApplication.showAlert(
+                        Alert.AlertType.INFORMATION,
+                        "Game Over",
+                        "Zombies ate your brains!",
+                        "A zombie reached your house. Better luck next time!",
+                        false
+                );
+
+                HelloApplication.switchView("HomePageView.fxml");
             }
         }
     }
 
-    private void setGifImageEat() {
-        if (eatImage != null && imageView.getImage()!=eatImage) {
+    private void startEating(ImageView plant) {
+        eating = true;
+        if (moveTimeline != null) {
+            moveTimeline.stop();
+        }
+        setGifImageEat();
+        stopEatTimeline();
+        eatTimeline = new Timeline(new KeyFrame(Duration.millis(850), event -> eatPlant(plant)));
+        eatTimeline.setCycleCount(Timeline.INDEFINITE);
+        eatTimeline.play();
+        TimelineManager.getInstance().add(eatTimeline);
+    }
+
+    private void stopEatTimeline() {
+        if (eatTimeline != null) {
+            TimelineManager.getInstance().remove(eatTimeline);
+            eatTimeline = null;
+        }
+    }
+
+    protected void setGifImageEat() {
+        if (eatImage != null && imageView != null && imageView.getImage() != eatImage) {
             imageView.setImage(eatImage);
         }
     }
 
-    private void eatPlant(ImageView plant) {
-        Integer currentHP = GameState.getInstance().getPlantsHealth().get(plant);
-
-        if (currentHP == null) {
-            setGifImage();
-            moveTimeline.play();
-            return;
-        }
-            int newHP = currentHP - damage;
-            GameState.getInstance().getPlantsHealth().put(plant, newHP);
-
-            if (newHP <= 0) {
-                for (Timeline ti : GameState.getInstance().getPlantsClass().get(plant).getAllTimelines() ){
-                    ti.stop();
-                }
-                setGifImage();
-                GameRoot.getInstance().setPlantPlaced(GameState.getInstance().getPlantsClass().get(plant).getX() , GameState.getInstance().getPlantsClass().get(plant).getY() , false);
-                GameState.getInstance().getPlants().remove(plant);
-                GameState.getInstance().getPlantsClass().remove(plant);
-                GameState.getInstance().getPlantsHealth().remove(plant);
-                GameRoot.getInstance().getGamePane().getChildren().remove(plant);
-                moveTimeline.play();
-            }
-
-    }
-
-    private void setGifImage() {
-        if (imageView.getImage() != image){
+    protected void setGifImage() {
+        if (image != null && imageView != null && imageView.getImage() != image) {
             imageView.setImage(image);
         }
     }
 
-    public void setImage(Image image) {
-        this.image = image;
+    private void eatPlant(ImageView plant) {
+        if (dead || burning || frozen) {
+            return;
+        }
+
+        Integer currentHP = GameState.getInstance().getPlantsHealth().get(plant);
+        if (currentHP == null) {
+            resumeWalking();
+            return;
+        }
+
+        SoundManager.playChomp();
+        int newHP = currentHP - damage;
+        GameState.getInstance().getPlantsHealth().put(plant, newHP);
+
+        if (newHP <= 0) {
+            Plant plantObj = GameState.getInstance().getPlantsClass().get(plant);
+            if (plantObj != null) {
+                for (Timeline ti : new ArrayList<>(plantObj.getAllTimelines())) {
+                    TimelineManager.getInstance().remove(ti);
+                }
+                GameRoot.getInstance().setPlantPlaced(plantObj.getX(), plantObj.getY(), false);
+            }
+            GameState.getInstance().getPlants().remove(plant);
+            GameState.getInstance().getPlantsClass().remove(plant);
+            GameState.getInstance().getPlantsHealth().remove(plant);
+            GameRoot.getInstance().getGamePane().getChildren().remove(plant);
+            resumeWalking();
+        }
+    }
+
+    private void resumeWalking() {
+        eating = false;
+        stopEatTimeline();
+        if (!dead && !burning && !frozen) {
+            setGifImage();
+            if (moveTimeline != null) {
+                moveTimeline.play();
+            }
+        }
     }
 
     public void die() {
+        if (dead) {
+            return;
+        }
+        cleanupBeforeDeath();
+
+        if (deathImage != null && imageView != null) {
+            Timeline fallSfx = new Timeline(new KeyFrame(Duration.seconds(1.2), e -> SoundManager.playZombieFall()));
+            fallSfx.setCycleCount(1);
+            fallSfx.play();
+            TimelineManager.getInstance().add(fallSfx);
+
+            imageView.setEffect(null);
+            imageView.setFitWidth(145);
+            imageView.setFitHeight(125);
+            imageView.setLayoutX(imageView.getLayoutX() - 22);
+            imageView.setImage(deathImage);
+            GameState.getInstance().incrementDyingZombies();
+
+            Timeline finishDeath = new Timeline(new KeyFrame(Duration.seconds(2.0), e -> {
+                GameRoot.getInstance().getGamePane().getChildren().remove(imageView);
+                GameState.getInstance().decrementDyingZombies();
+            }));
+            finishDeath.setCycleCount(1);
+            finishDeath.play();
+            TimelineManager.getInstance().add(finishDeath);
+        } else {
+            GameRoot.getInstance().getGamePane().getChildren().remove(imageView);
+        }
+    }
+
+    public void dieInstant() {
+        if (dead) {
+            return;
+        }
+        cleanupBeforeDeath();
         GameRoot.getInstance().getGamePane().getChildren().remove(imageView);
+    }
+
+    private void clearIceTrap() {
+        if (iceTrapView != null) {
+            GameRoot.getInstance().getGamePane().getChildren().remove(iceTrapView);
+            iceTrapView = null;
+        }
+    }
+
+    private void cleanupBeforeDeath() {
+        dead = true;
+        eating = false;
+        stopEatTimeline();
+        clearIceTrap();
+        if (moveTimeline != null) {
+            TimelineManager.getInstance().remove(moveTimeline);
+        }
+        GameState.getInstance().getZombies().remove(imageView);
         GameState.getInstance().getZombiesHealth().remove(imageView);
-        TimelineManager.getInstance().getTimelines().remove(moveTimeline);
-        moveTimeline.stop();
+        GameState.getInstance().getZombiesClass().remove(imageView);
+        GameState.getInstance().getScreenDoorZombiesHealth().remove(imageView);
     }
-    public void getBorn(){
-        moveTimeline.stop();
+
+    public void getBorn() {
+        if (dead || burning) {
+            return;
+        }
+        burning = true;
+        eating = false;
+        stopEatTimeline();
+        if (moveTimeline != null) {
+            moveTimeline.stop();
+        }
+        imageView.setEffect(null);
         imageView.setImage(bourn);
-        Timeline born = new Timeline(new KeyFrame(Duration.seconds(1.5) , event -> die()));
+        GameState.getInstance().incrementDyingZombies();
+        Timeline born = new Timeline(new KeyFrame(Duration.seconds(1.2), event -> {
+            dieInstant();
+            GameState.getInstance().decrementDyingZombies();
+        }));
+        born.setCycleCount(1);
         born.play();
+        TimelineManager.getInstance().add(born);
     }
-    public void getIce(){
-        moveTimeline.stop();
 
-        ColorAdjust blueEffect = new ColorAdjust();
-        blueEffect.setHue(-0.5);
-        getImageView().setEffect(blueEffect);
-        Timeline removeEffect = new Timeline(
-                new KeyFrame(Duration.seconds(5), ee -> getImageView().setEffect(null))
-        );
-        removeEffect.play();
+    public static Effect createFrostEffect(boolean frozenSolid) {
+        ColorAdjust base = new ColorAdjust();
+        base.setSaturation(frozenSolid ? -0.45 : -0.25);
+        base.setBrightness(frozenSolid ? 0.16 : 0.08);
 
-        Timeline Ice = new Timeline(new KeyFrame(Duration.seconds(5) , event -> moveTimeline.play()));
-        Ice.play();
+        Light.Distant iceLight = new Light.Distant();
+        iceLight.setAzimuth(45);
+        iceLight.setElevation(72);
+        iceLight.setColor(frozenSolid ? Color.rgb(160, 228, 255) : Color.rgb(135, 215, 255));
+
+        Lighting lighting = new Lighting(iceLight);
+        lighting.setSurfaceScale(0.0);
+        lighting.setDiffuseConstant(1.15);
+        lighting.setSpecularConstant(0.22);
+        lighting.setContentInput(base);
+        return lighting;
     }
+
+    public void getIce() {
+        if (dead || burning) {
+            return;
+        }
+        frozen = true;
+        if (moveTimeline != null) {
+            moveTimeline.stop();
+        }
+        if (eatTimeline != null) {
+            eatTimeline.pause();
+        }
+
+        imageView.setEffect(createFrostEffect(true));
+
+        clearIceTrap();
+        Image trapImg = new Image(getClass().getResource("/images/iceTrap.png").toExternalForm());
+        iceTrapView = new ImageView(trapImg);
+        iceTrapView.setFitWidth(72);
+        iceTrapView.setFitHeight(32);
+        iceTrapView.setPreserveRatio(true);
+        iceTrapView.setMouseTransparent(true);
+        iceTrapView.setOpacity(0.0);
+        iceTrapView.setLayoutX(imageView.getLayoutX() + 10);
+        iceTrapView.setLayoutY(imageView.getLayoutY() + imageView.getFitHeight() - 24);
+        GameRoot.getInstance().getGamePane().getChildren().add(iceTrapView);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(220), iceTrapView);
+        fadeIn.setFromValue(0.0);
+        fadeIn.setToValue(0.85);
+        fadeIn.play();
+
+        Timeline unfreeze = new Timeline(new KeyFrame(Duration.seconds(5), event -> {
+            frozen = false;
+            if (iceTrapView != null) {
+                ImageView trapToFade = iceTrapView;
+                iceTrapView = null;
+                FadeTransition fadeOut = new FadeTransition(Duration.millis(380), trapToFade);
+                fadeOut.setFromValue(0.85);
+                fadeOut.setToValue(0.0);
+                fadeOut.setOnFinished(ev -> GameRoot.getInstance().getGamePane().getChildren().remove(trapToFade));
+                fadeOut.play();
+            }
+            if (imageView != null) {
+                imageView.setEffect(null);
+            }
+            if (!dead && !burning) {
+                if (eating && eatTimeline != null) {
+                    eatTimeline.play();
+                } else if (moveTimeline != null) {
+                    moveTimeline.play();
+                }
+            }
+        }));
+        unfreeze.setCycleCount(1);
+        unfreeze.play();
+        TimelineManager.getInstance().add(unfreeze);
+    }
+
     public ImageView getImageView() {
         return imageView;
     }

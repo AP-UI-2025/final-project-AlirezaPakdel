@@ -1,6 +1,7 @@
 package org.example.plantvszombies.Controller;
 
 import javafx.scene.control.Alert;
+import org.example.plantvszombies.HelloApplication;
 import org.example.plantvszombies.Model.Player;
 
 import java.io.*;
@@ -37,22 +38,14 @@ public class PlayerController {
         getPlayerController().allPlayers=loadPlayers();
         for (Player player : getPlayerController().allPlayers){
             if (player.getUserName().equals(username)) {
-                Alert alert = new Alert(Alert.AlertType.WARNING);
-                alert.setTitle("Sign Up");
-                alert.setHeaderText(null);
-                alert.setContentText("this username is already taken!");
-                alert.showAndWait();
+                HelloApplication.showAlert(Alert.AlertType.WARNING, "Sign Up", null, "this username is already taken!", true);
                 return;
             }
         }
         Player newPlayer = new Player(username , password , 0 , 0 , 0 , 0 );
         savePlayers(newPlayer);
         getPlayerController().setAllPlayers(loadPlayers());
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Sign Up");
-        alert.setHeaderText(null);
-        alert.setContentText("Sign Up Successful");
-        alert.showAndWait();
+        HelloApplication.showAlert(Alert.AlertType.INFORMATION, "Sign Up", null, "Sign Up Successful", true);
     }
 
     public static ArrayList<Player> loadPlayers() {

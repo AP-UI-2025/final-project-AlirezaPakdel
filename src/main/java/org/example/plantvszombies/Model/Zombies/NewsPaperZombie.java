@@ -7,36 +7,57 @@ import javafx.scene.image.ImageView;
 import javafx.util.Duration;
 import org.example.plantvszombies.Model.Game.GameRoot;
 import org.example.plantvszombies.Model.Game.GameState;
+import org.example.plantvszombies.Model.Game.TimelineManager;
 import org.example.plantvszombies.Model.SpecialAbility;
 import org.example.plantvszombies.Model.SpecialZombie;
 
 public class NewsPaperZombie extends SpecialZombie {
+    private final Timeline abilityTimeline;
+
     public NewsPaperZombie(double y) {
         super(150, 1, 2, SpecialAbility.GetAngry);
-        Image image = new Image(getClass().getResource("/images/newspaperZombieFirst.gif").toExternalForm());
-        super.setImage(image);
-        Image Angry = new Image(getClass().getResource("/images/angryWithOutNewsPaper.gif").toExternalForm());
-        super.setAngry(Angry);
-        ImageView imageView = new ImageView(image);
-        imageView.setFitHeight(140);
-        imageView.setFitWidth(130);
+        Image walk = new Image(getClass().getResource("/images/newspaperZombieFirst.gif").toExternalForm());
+        Image eat = new Image(getClass().getResource("/images/eatingWithNewsPaper.gif").toExternalForm());
+        Image angry = new Image(getClass().getResource("/images/angryWithOutNewsPaper.gif").toExternalForm());
+        Image angryEat = new Image(getClass().getResource("/images/angryNewsPaperEat.gif").toExternalForm());
+        Image death = new Image(getClass().getResource("/images/newspaperDeath.gif").toExternalForm());
+
+        setImage(walk);
+        setEatImage(eat);
+        setAngry(angry);
+        setAngryEat(angryEat);
+        setDeathImage(death);
+
+        ImageView imageView = new ImageView(walk);
+        imageView.setFitHeight(118);
+        imageView.setFitWidth(96);
         imageView.setPreserveRatio(true);
         imageView.setLayoutX(1100);
-        //imageView.setY(200);
         imageView.setLayoutY(y);
-        super.setImageView(imageView);
+        setImageView(imageView);
+
         GameState.getInstance().getZombies().add(imageView);
         GameState.getInstance().getZombiesHealth().put(imageView, getHealth());
         GameRoot.getInstance().getGamePane().getChildren().add(imageView);
         GameState.getInstance().getZombiesClass().put(imageView, this);
 
-        Timeline timeline = new Timeline(new KeyFrame(Duration.millis(500), event -> {
-            super.UseAbility();
-        }));
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.play();
+        abilityTimeline = new Timeline(new KeyFrame(Duration.millis(400), event -> UseAbility()));
+        abilityTimeline.setCycleCount(Timeline.INDEFINITE);
+        abilityTimeline.play();
+        TimelineManager.getInstance().add(abilityTimeline);
 
-        super.startMoving();
+        startMoving();
+    }
 
+    @Override
+    public void die() {
+        TimelineManager.getInstance().remove(abilityTimeline);
+        super.die();
+    }
+
+    @Override
+    public void dieInstant() {
+        TimelineManager.getInstance().remove(abilityTimeline);
+        super.dieInstant();
     }
 }

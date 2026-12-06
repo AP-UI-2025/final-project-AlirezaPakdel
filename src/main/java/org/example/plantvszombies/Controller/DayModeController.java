@@ -1,16 +1,13 @@
 package org.example.plantvszombies.Controller;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
-import javafx.stage.Stage;
 import org.example.plantvszombies.HelloApplication;
+
+import java.net.URL;
+import java.util.ResourceBundle;
 
 public class DayModeController {
 
@@ -39,55 +36,41 @@ public class DayModeController {
     private Label mission3On;
 
     @FXML
-    void GoBack(MouseEvent event) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("HomePageView.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) BackBtn.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
+    void GoBack(MouseEvent event) {
+        SoundManager.playClick();
+        HelloApplication.switchView("HomePageView.fxml");
     }
 
     @FXML
     void initialize() {
-        if (HelloController.logInPlayer.getLevel()>=2){
-            mission2off.setVisible(false);
-            mission3Off.setVisible(false);
-            mission3Off.setVisible(false);
-            mission2off.setVisible(false);
-        }
-        if (HelloController.logInPlayer.getLevel()==1){
-            mission3On.setVisible(false);
-            mission3On.setVisible(false);
-            mission2off.setVisible(false);
-            mission2off.setVisible(false);
-        }
+        int level = HelloController.logInPlayer != null ? HelloController.logInPlayer.getLevel() : 0;
+        boolean m2Unlocked = level >= 1;
+        boolean m3Unlocked = level >= 2;
+
+        mission2On.setVisible(m2Unlocked);
+        mission2off.setVisible(!m2Unlocked);
+        mission3On.setVisible(m3Unlocked);
+        mission3Off.setVisible(!m3Unlocked);
 
         assert BackBtn != null : "fx:id=\"BackBtn\" was not injected: check your FXML file 'DayModeView.fxml'.";
-
     }
 
-    public void mission1(MouseEvent mouseEvent) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("DayLevelOneView.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) BackBtn.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
-
+    public void mission1(MouseEvent mouseEvent) {
+        SoundManager.playClick();
+        HelloApplication.switchView("DayLevelOneView.fxml");
     }
 
-    public void mission2(MouseEvent mouseEvent) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("DayLevelTwoView.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) BackBtn.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
+    public void mission2(MouseEvent mouseEvent) {
+        if (HelloController.logInPlayer != null && HelloController.logInPlayer.getLevel() >= 1) {
+            SoundManager.playClick();
+            HelloApplication.switchView("DayLevelTwoView.fxml");
+        }
     }
 
-    public void mission3(MouseEvent mouseEvent) throws IOException {
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("DayLevelThreeView.fxml"));
-        Scene scene = new Scene(loader.load());
-        Stage stage = (Stage) BackBtn.getScene().getWindow();
-        stage.setScene(scene);
-        stage.show();
+    public void mission3(MouseEvent mouseEvent) {
+        if (HelloController.logInPlayer != null && HelloController.logInPlayer.getLevel() >= 2) {
+            SoundManager.playClick();
+            HelloApplication.switchView("DayLevelThreeView.fxml");
+        }
     }
 }

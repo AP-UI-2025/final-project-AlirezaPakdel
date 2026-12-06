@@ -9,22 +9,23 @@ import org.example.plantvszombies.Model.ResistantZombie;
 public class NormalZombie extends ResistantZombie {
     public NormalZombie(double y) {
         super(50, 2, 1);
-        Image image = new Image(getClass().getResource("/images/NormalZombie.gif").toExternalForm());
-        Image imageEat = new Image(getClass().getResource("/images/NormalEat.gif").toExternalForm());
-        super.setEatImage(imageEat);
-        super.setImage(image);
-        ImageView imageView = new ImageView(image);
-        imageView.setFitHeight(100);
+        Image walk = new Image(getClass().getResource("/images/NormalZombie.gif").toExternalForm());
+        Image eat = new Image(getClass().getResource("/images/NormalEat.gif").toExternalForm());
+        setImage(walk);
+        setEatImage(eat);
+
+        ImageView imageView = new ImageView(walk);
+        imageView.setFitHeight(105);
         imageView.setFitWidth(90);
         imageView.setPreserveRatio(true);
         imageView.setLayoutX(1100);
-        //imageView.setY(200);
-        imageView.setLayoutY(y);
-        super.setImageView(imageView);
+        imageView.setLayoutY(y + 8);
+        setImageView(imageView);
+
         GameState.getInstance().getZombies().add(imageView);
         GameState.getInstance().getZombiesHealth().put(imageView, getHealth());
         GameRoot.getInstance().getGamePane().getChildren().add(imageView);
         GameState.getInstance().getZombiesClass().put(imageView, this);
-        super.startMoving();
+        startMoving();
     }
 }

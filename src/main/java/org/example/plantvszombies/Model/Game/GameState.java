@@ -14,7 +14,7 @@ import java.util.Map;
 public class GameState {
     private static GameState instance ;
 
-    private int sunPoints = 5000;
+    private int sunPoints = 150;
     private List<ImageView> zombies = new ArrayList<>();
     private List<ImageView> plants = new ArrayList<>();
     private Map<ImageView, Integer> plantsHealth = new HashMap<>();
@@ -23,7 +23,22 @@ public class GameState {
     private Map<ImageView , Plant> plantsClass = new HashMap<>();
     private Map<ImageView , Zombie > zombiesClass = new HashMap<>();
     private boolean allZombiesSpawned = false;
+    private int dyingZombiesCount = 0;
     private static boolean isGameOver ;
+
+    public int getDyingZombiesCount() {
+        return dyingZombiesCount;
+    }
+
+    public void incrementDyingZombies() {
+        dyingZombiesCount++;
+    }
+
+    public void decrementDyingZombies() {
+        if (dyingZombiesCount > 0) {
+            dyingZombiesCount--;
+        }
+    }
 
     public static boolean isIsGameOver() {
         return isGameOver;
