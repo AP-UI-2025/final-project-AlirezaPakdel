@@ -23,7 +23,22 @@ public class GameState {
     private Map<ImageView , Plant> plantsClass = new HashMap<>();
     private Map<ImageView , Zombie > zombiesClass = new HashMap<>();
     private boolean allZombiesSpawned = false;
+    private int dyingZombiesCount = 0;
     private static boolean isGameOver ;
+
+    public int getDyingZombiesCount() {
+        return dyingZombiesCount;
+    }
+
+    public void incrementDyingZombies() {
+        dyingZombiesCount++;
+    }
+
+    public void decrementDyingZombies() {
+        if (dyingZombiesCount > 0) {
+            dyingZombiesCount--;
+        }
+    }
 
     public static boolean isIsGameOver() {
         return isGameOver;

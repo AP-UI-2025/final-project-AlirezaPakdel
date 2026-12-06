@@ -1,8 +1,10 @@
 package org.example.plantvszombies.Model;
 
 import javafx.animation.KeyFrame;
+import javafx.animation.RotateTransition;
+import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
-import javafx.scene.effect.ColorAdjust;
+import javafx.animation.TranslateTransition;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.Duration;
@@ -12,6 +14,8 @@ import org.example.plantvszombies.Model.Game.GameState;
 import org.example.plantvszombies.Model.Game.TimelineManager;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 public class WarriorPlant extends Plant {
     private int attackPower;
@@ -65,27 +69,56 @@ public class WarriorPlant extends Plant {
         }
     }
 
+    private void playShootRecoil() {
+        ImageView view = getImageView();
+        if (view == null) {
+            return;
+        }
+        ScaleTransition stretch = new ScaleTransition(Duration.millis(95), view);
+        stretch.setFromX(1.0);
+        stretch.setFromY(1.0);
+        stretch.setToX(1.16);
+        stretch.setToY(0.90);
+        stretch.setCycleCount(2);
+        stretch.setAutoReverse(true);
+        stretch.play();
+
+        TranslateTransition kick = new TranslateTransition(Duration.millis(95), view);
+        kick.setFromX(0);
+        kick.setToX(5);
+        kick.setCycleCount(2);
+        kick.setAutoReverse(true);
+        kick.play();
+    }
+
     public void Shoot() {
+        playShootRecoil();
+
+        if (bulletType == BulletType.Fume) {
+            shootFumeSpray();
+            return;
+        }
+
         String imgPath;
-        double fitW = 20, fitH = 20, offsetX = 35, offsetY = 5;
+        String splatPath;
+        double fitW = 22, fitH = 22, offsetX = 42, offsetY = 12;
         switch (bulletType) {
             case Snowy -> {
                 imgPath = "/images/snowyPea.png";
-                offsetX = 28;
+                splatPath = "/images/snowyPeaExplode.png";
             }
             case Smoke -> {
                 imgPath = "/images/puff.png";
-                offsetX = 20;
-                offsetY = 12;
+                splatPath = "/images/puffExplode.gif";
+                fitW = 20;
+                fitH = 20;
+                offsetX = 34;
+                offsetY = 22;
             }
-            case Fume -> {
-                imgPath = "/images/fume.png";
-                fitW = 90;
-                fitH = 44;
-                offsetX = 38;
-                offsetY = 8;
+            default -> {
+                imgPath = "/images/pea.png";
+                splatPath = "/images/peaExplode.png";
             }
-            default -> imgPath = "/images/pea.png";
         }
 
         Image peaImg = new Image(getClass().getResource(imgPath).toExternalForm());
@@ -95,16 +128,23 @@ public class WarriorPlant extends Plant {
         pea.setPreserveRatio(true);
         pea.setLayoutX(getCol() + offsetX);
         pea.setLayoutY(getRow() + offsetY);
+        if (bulletType == BulletType.Smoke) {
+            RotateTransition spin = new RotateTransition(Duration.millis(420), pea);
+            spin.setByAngle(360);
+            spin.setCycleCount(Timeline.INDEFINITE);
+            spin.play();
+        }
         GameRoot.getInstance().getGamePane().getChildren().add(pea);
         SoundManager.playShoot();
 
         final Timeline[] holder = new Timeline[1];
         final boolean[] hit = {false};
+        final String finalSplatPath = splatPath;
         Timeline movePea = new Timeline(new KeyFrame(Duration.millis(20), e -> {
             if (hit[0]) {
                 return;
             }
-            pea.setLayoutX(pea.getLayoutX() + 6);
+            pea.setLayoutX(pea.getLayoutX() + 6.5);
 
             if (pea.getLayoutX() > 1220) {
                 hit[0] = true;
@@ -119,8 +159,11 @@ public class WarriorPlant extends Plant {
                 if (Math.abs(zombieCenterY - plantCenterY) <= 55
                         && pea.getBoundsInParent().intersects(zombie.getBoundsInParent())) {
                     hit[0] = true;
+                    double hitX = pea.getLayoutX();
+                    double hitY = pea.getLayoutY();
                     GameRoot.getInstance().getGamePane().getChildren().remove(pea);
                     TimelineManager.getInstance().remove(holder[0]);
+                    spawnImpactEffect(finalSplatPath, hitX, hitY);
                     applyHitToZombie(zombie);
                     return;
                 }
@@ -132,17 +175,85 @@ public class WarriorPlant extends Plant {
         TimelineManager.getInstance().add(movePea);
     }
 
+    private void shootFumeSpray() {
+        Image sprayImg = new Image(getClass().getResource("/images/fumeSpray.gif").toExternalForm());
+        ImageView spray = new ImageView(sprayImg);
+        spray.setFitWidth(155);
+        spray.setFitHeight(60);
+        spray.setPreserveRatio(true);
+        spray.setLayoutX(getCol() + 42);
+        spray.setLayoutY(getRow() + 6);
+        GameRoot.getInstance().getGamePane().getChildren().add(spray);
+        SoundManager.playShoot();
+
+        Set<ImageView> alreadyHit = new HashSet<>();
+        final int[] ticks = {0};
+        final Timeline[] holder = new Timeline[1];
+        Timeline fumeAnim = new Timeline(new KeyFrame(Duration.millis(45), e -> {
+            ticks[0]++;
+            spray.setLayoutX(spray.getLayoutX() + 10);
+
+            double plantCenterY = getRow() + 35;
+            for (ImageView zombie : new ArrayList<>(GameState.getInstance().getZombies())) {
+                if (alreadyHit.contains(zombie)) {
+                    continue;
+                }
+                double zombieCenterY = zombie.getLayoutY() + zombie.getBoundsInParent().getHeight() / 2.0;
+                if (Math.abs(zombieCenterY - plantCenterY) <= 55
+                        && spray.getBoundsInParent().intersects(zombie.getBoundsInParent())) {
+                    alreadyHit.add(zombie);
+                    applyHitToZombie(zombie);
+                }
+            }
+
+            if (ticks[0] >= 12 || spray.getLayoutX() > 1180) {
+                GameRoot.getInstance().getGamePane().getChildren().remove(spray);
+                TimelineManager.getInstance().remove(holder[0]);
+            }
+        }));
+        holder[0] = fumeAnim;
+        fumeAnim.setCycleCount(Timeline.INDEFINITE);
+        fumeAnim.play();
+        TimelineManager.getInstance().add(fumeAnim);
+    }
+
+    private void spawnImpactEffect(String splatPath, double x, double y) {
+        Image splatImg = new Image(getClass().getResource(splatPath).toExternalForm());
+        ImageView splat = new ImageView(splatImg);
+        splat.setFitWidth(28);
+        splat.setFitHeight(28);
+        splat.setPreserveRatio(true);
+        splat.setLayoutX(x - 4);
+        splat.setLayoutY(y - 4);
+        GameRoot.getInstance().getGamePane().getChildren().add(splat);
+
+        Timeline removeSplat = new Timeline(new KeyFrame(Duration.millis(190), e -> {
+            GameRoot.getInstance().getGamePane().getChildren().remove(splat);
+        }));
+        removeSplat.setCycleCount(1);
+        removeSplat.play();
+        TimelineManager.getInstance().add(removeSplat);
+    }
+
     private void applyHitToZombie(ImageView zombie) {
-        SoundManager.playSplat();
         Zombie z = GameState.getInstance().getZombiesClass().get(zombie);
+        Integer hp = GameState.getInstance().getZombiesHealth().get(zombie);
+
+        if (z instanceof org.example.plantvszombies.Model.Zombies.ConeHeadZombie && hp != null && hp > 50) {
+            SoundManager.playConeHit();
+        } else if (bulletType != BulletType.Fume
+                && GameState.getInstance().getScreenDoorZombiesHealth().containsKey(zombie)
+                && GameState.getInstance().getScreenDoorZombiesHealth().get(zombie) > 0) {
+            SoundManager.playShieldHit();
+        } else {
+            SoundManager.playSplat();
+        }
 
         if (bulletType == BulletType.Snowy && z != null && !z.isDead()) {
             if (z.getSpeed() > 1) {
                 z.setSpeed(1);
             }
-            ColorAdjust blueEffect = new ColorAdjust();
-            blueEffect.setHue(-0.5);
-            zombie.setEffect(blueEffect);
+            zombie.setEffect(Zombie.createFrostEffect(false));
 
             Timeline slowTimer = new Timeline(new KeyFrame(Duration.seconds(5), ev -> {
                 if (!z.isDead()) {
@@ -158,12 +269,10 @@ public class WarriorPlant extends Plant {
         if (bulletType == BulletType.Fume && GameState.getInstance().getScreenDoorZombiesHealth().containsKey(zombie)) {
             Integer doorHp = GameState.getInstance().getScreenDoorZombiesHealth().get(zombie);
             if (doorHp != null) {
-                int newDoorHp = doorHp - getAttackPower();
-                GameState.getInstance().getScreenDoorZombiesHealth().put(zombie, newDoorHp);
+                GameState.getInstance().getScreenDoorZombiesHealth().put(zombie, doorHp - getAttackPower());
             }
         }
 
-        Integer hp = GameState.getInstance().getZombiesHealth().get(zombie);
         if (hp == null) {
             return;
         }
@@ -178,6 +287,9 @@ public class WarriorPlant extends Plant {
             }
         } else {
             GameState.getInstance().getZombiesHealth().put(zombie, hp);
+            if (z != null) {
+                z.onDamage(hp);
+            }
         }
     }
 

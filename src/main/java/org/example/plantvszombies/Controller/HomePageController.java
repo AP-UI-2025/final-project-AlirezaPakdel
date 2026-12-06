@@ -65,6 +65,7 @@ public class HomePageController {
 
     @FXML
     void initialize() {
+        MusicPlayer.getInstance().playMenu();
         if (HelloController.logInPlayer != null && HelloController.logInPlayer.getLevel() > 2) {
             isNightModeUnlock.setVisible(false);
         }

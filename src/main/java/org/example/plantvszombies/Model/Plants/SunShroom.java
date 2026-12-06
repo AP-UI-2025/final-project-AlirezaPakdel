@@ -13,13 +13,14 @@ import org.example.plantvszombies.Model.ProductionPlant;
 public class SunShroom extends ProductionPlant {
     public SunShroom(double row, double col, int x, int y) {
         super(25, "SunShroom", 10, 15, x, y);
-        Image image = new Image(getClass().getResource("/images/sun_Shroom.gif").toExternalForm());
-        ImageView imageView = new ImageView(image);
-        imageView.setFitHeight(54);
+        Image smallImg = new Image(getClass().getResource("/images/sun_Shroom.gif").toExternalForm());
+        Image bigImg = new Image(getClass().getResource("/images/sun_ShroomBig.gif").toExternalForm());
+        ImageView imageView = new ImageView(smallImg);
+        imageView.setFitHeight(50);
         imageView.setFitWidth(46);
         imageView.setPreserveRatio(true);
-        imageView.setLayoutX(col + 6);
-        imageView.setLayoutY(row + 14);
+        imageView.setLayoutX(col + 8);
+        imageView.setLayoutY(row + 18);
         GameRoot.getInstance().getGamePane().getChildren().add(imageView);
         setImageView(imageView);
         GameState.getInstance().getPlants().add(imageView);
@@ -30,10 +31,11 @@ public class SunShroom extends ProductionPlant {
 
         Timeline growTimeline = new Timeline(new KeyFrame(Duration.seconds(30), e -> {
             setDestructionRate(25);
-            imageView.setFitHeight(70);
-            imageView.setFitWidth(60);
-            imageView.setLayoutX(col);
-            imageView.setLayoutY(row);
+            imageView.setImage(bigImg);
+            imageView.setFitHeight(68);
+            imageView.setFitWidth(62);
+            imageView.setLayoutX(col + 2);
+            imageView.setLayoutY(row + 4);
         }));
         growTimeline.setCycleCount(1);
         growTimeline.play();

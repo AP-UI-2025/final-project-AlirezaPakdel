@@ -20,11 +20,13 @@ public class NewsPaperZombie extends SpecialZombie {
         Image eat = new Image(getClass().getResource("/images/eatingWithNewsPaper.gif").toExternalForm());
         Image angry = new Image(getClass().getResource("/images/angryWithOutNewsPaper.gif").toExternalForm());
         Image angryEat = new Image(getClass().getResource("/images/angryNewsPaperEat.gif").toExternalForm());
+        Image death = new Image(getClass().getResource("/images/newspaperDeath.gif").toExternalForm());
 
         setImage(walk);
         setEatImage(eat);
         setAngry(angry);
         setAngryEat(angryEat);
+        setDeathImage(death);
 
         ImageView imageView = new ImageView(walk);
         imageView.setFitHeight(118);
@@ -51,5 +53,11 @@ public class NewsPaperZombie extends SpecialZombie {
     public void die() {
         TimelineManager.getInstance().remove(abilityTimeline);
         super.die();
+    }
+
+    @Override
+    public void dieInstant() {
+        TimelineManager.getInstance().remove(abilityTimeline);
+        super.dieInstant();
     }
 }

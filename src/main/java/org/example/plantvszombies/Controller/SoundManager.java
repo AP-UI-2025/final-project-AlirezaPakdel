@@ -5,17 +5,19 @@ import javafx.scene.media.AudioClip;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * Lightweight sound-effect player backed by cached JavaFX AudioClip instances.
  */
 public final class SoundManager {
     private static final SoundManager INSTANCE = new SoundManager();
+    private static final Random RANDOM = new Random();
 
     private final Map<String, AudioClip> clips = new HashMap<>();
     private final Map<String, Long> lastPlayedMs = new HashMap<>();
     private boolean sfxEnabled = true;
-    private double volume = 0.55;
+    private double volume = 0.65;
 
     private SoundManager() {
     }
@@ -84,6 +86,14 @@ public final class SoundManager {
         INSTANCE.play("splat", 70);
     }
 
+    public static void playConeHit() {
+        INSTANCE.play("conehit", 70);
+    }
+
+    public static void playShieldHit() {
+        INSTANCE.play("shieldhit", 70);
+    }
+
     public static void playSun() {
         INSTANCE.play("sun", 50);
     }
@@ -93,11 +103,46 @@ public final class SoundManager {
     }
 
     public static void playChomp() {
-        INSTANCE.play("chomp", 350);
+        INSTANCE.play("chomp", 450);
+    }
+
+    public static void playGroan() {
+        long now = System.currentTimeMillis();
+        Long prev = INSTANCE.lastPlayedMs.get("groan_any");
+        if (prev != null && now - prev < 3800) {
+            return;
+        }
+        INSTANCE.lastPlayedMs.put("groan_any", now);
+        String track = "groan" + (1 + RANDOM.nextInt(4));
+        INSTANCE.play(track, 0);
+    }
+
+    public static void playAwooga() {
+        INSTANCE.play("awooga", 1000);
+    }
+
+    public static void playFinalWave() {
+        INSTANCE.play("finalwave", 1000);
+    }
+
+    public static void playHugeWave() {
+        INSTANCE.play("hugewave", 1000);
+    }
+
+    public static void playZombieFall() {
+        INSTANCE.play("zombiefall", 180);
+    }
+
+    public static void playNewspaperAngry() {
+        INSTANCE.play("newspaper_angry", 300);
     }
 
     public static void playExplosion() {
         INSTANCE.play("explosion", 120);
+    }
+
+    public static void playDoom() {
+        INSTANCE.play("doom", 200);
     }
 
     public static void playFreeze() {

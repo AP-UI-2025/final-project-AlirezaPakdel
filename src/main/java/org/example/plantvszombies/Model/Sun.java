@@ -16,7 +16,7 @@ public class Sun {
         this.col = col;
         this.value = value;
 
-        Image image = new Image(getClass().getResource("/images/Sun.png").toExternalForm());
+        Image image = new Image(getClass().getResource("/images/Sun.gif").toExternalForm());
         imageView = new ImageView(image);
         imageView.setFitWidth(46);
         imageView.setFitHeight(46);

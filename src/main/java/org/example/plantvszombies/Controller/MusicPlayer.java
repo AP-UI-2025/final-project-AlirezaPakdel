@@ -6,17 +6,51 @@ import javafx.scene.media.MediaPlayer;
 import java.net.URL;
 
 /**
- * Singleton background music controller.
+ * Singleton background music controller with distinct Menu, Day, and Night themes.
  */
 public class MusicPlayer {
+    public enum Track {
+        MENU("/music/MainMenu.mp3"),
+        DAY("/music/Grasswalk.mp3"),
+        NIGHT("/music/Moongrains.mp3");
+
+        private final String resourcePath;
+
+        Track(String resourcePath) {
+            this.resourcePath = resourcePath;
+        }
+
+        public String getResourcePath() {
+            return resourcePath;
+        }
+    }
+
     private static MusicPlayer instance;
     private MediaPlayer mediaPlayer;
-    public static boolean isOn = false;
-    private double volume = 0.45;
+    private Track currentTrack = Track.MENU;
+    public static boolean isOn = true;
+    private double volume = 0.42;
 
     private MusicPlayer() {
+        loadTrack(Track.MENU);
+    }
+
+    public static MusicPlayer getInstance() {
+        if (instance == null) {
+            instance = new MusicPlayer();
+        }
+        return instance;
+    }
+
+    private void loadTrack(Track track) {
+        if (mediaPlayer != null) {
+            mediaPlayer.stop();
+            mediaPlayer.dispose();
+            mediaPlayer = null;
+        }
+        currentTrack = track;
         try {
-            URL musicUrl = getClass().getResource("/music/Moongrains.mp3");
+            URL musicUrl = getClass().getResource(track.getResourcePath());
             if (musicUrl != null) {
                 Media media = new Media(musicUrl.toExternalForm());
                 mediaPlayer = new MediaPlayer(media);
@@ -28,15 +62,33 @@ public class MusicPlayer {
         }
     }
 
-    public static MusicPlayer getInstance() {
-        if (instance == null) {
-            instance = new MusicPlayer();
+    public void playTrack(Track track) {
+        if (track != currentTrack || mediaPlayer == null) {
+            loadTrack(track);
         }
-        return instance;
+        if (isOn && mediaPlayer != null && mediaPlayer.getStatus() != MediaPlayer.Status.PLAYING) {
+            mediaPlayer.setVolume(volume);
+            mediaPlayer.play();
+        }
+    }
+
+    public void playMenu() {
+        playTrack(Track.MENU);
+    }
+
+    public void playDay() {
+        playTrack(Track.DAY);
+    }
+
+    public void playNight() {
+        playTrack(Track.NIGHT);
     }
 
     public void play() {
         isOn = true;
+        if (mediaPlayer == null) {
+            loadTrack(currentTrack);
+        }
         if (mediaPlayer != null && mediaPlayer.getStatus() != MediaPlayer.Status.PLAYING) {
             mediaPlayer.setVolume(volume);
             mediaPlayer.play();

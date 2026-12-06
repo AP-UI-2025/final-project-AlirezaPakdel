@@ -81,6 +81,11 @@ public abstract class BaseLevelController implements Initializable {
         GameState.NewGameState();
 
         background.setImage(new Image(getClass().getResource(getBackgroundImagePath()).toExternalForm()));
+        if (getBackgroundImagePath().toLowerCase().contains("night")) {
+            MusicPlayer.getInstance().playNight();
+        } else {
+            MusicPlayer.getInstance().playDay();
+        }
         GameRoot.getInstance().setGamePane(gamePane);
 
         setupWaveLabel();
@@ -232,10 +237,12 @@ public abstract class BaseLevelController implements Initializable {
         Timeline winChecker = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
             if (!levelWon && !GameState.isIsGameOver()
                     && GameState.getInstance().areAllZombiesSpawned()
-                    && GameState.getInstance().getZombies().isEmpty()) {
+                    && GameState.getInstance().getZombies().isEmpty()
+                    && GameState.getInstance().getDyingZombiesCount() == 0) {
                 levelWon = true;
                 SoundManager.playWin();
                 TimelineManager.getInstance().clear();
+                MusicPlayer.getInstance().playMenu();
 
                 if (HelloController.logInPlayer != null) {
                     PlayerController.increaseWins(HelloController.logInPlayer.getUserName());
@@ -286,14 +293,30 @@ public abstract class BaseLevelController implements Initializable {
         firstWaveDelay.setCycleCount(1);
         firstWaveDelay.play();
         TimelineManager.getInstance().add(firstWaveDelay);
+        Timeline groanChecker = new Timeline(new KeyFrame(Duration.seconds(4), e -> {
+            if (!GameState.isIsGameOver() && !GameState.getInstance().getZombies().isEmpty() && random.nextDouble() < 0.55) {
+                SoundManager.playGroan();
+            }
+        }));
+        groanChecker.setCycleCount(Timeline.INDEFINITE);
+        groanChecker.play();
+        TimelineManager.getInstance().add(groanChecker);
     }
 
     private void triggerWave(int waveIndex, int total) {
-        if (waveIndex == total - 1) {
+        if (waveIndex == 0) {
+            SoundManager.playAwooga();
+        } else if (waveIndex == total - 1) {
+            SoundManager.playFinalWave();
             waveLabel.setText("FINAL WAVE!");
             waveLabel.setTextFill(Color.web("#ff7b6b"));
         } else {
+            SoundManager.playHugeWave();
             waveLabel.setText("Wave " + (waveIndex + 1) + " / " + total);
+            waveLabel.setTextFill(Color.web("#fff3c4"));
+        }
+        if (waveIndex == 0) {
+            waveLabel.setText("Wave 1 / " + total);
             waveLabel.setTextFill(Color.web("#fff3c4"));
         }
         spawnWaveZombies(waveIndex);
@@ -316,7 +339,7 @@ public abstract class BaseLevelController implements Initializable {
     }
 
     private void spawnFallingSun() {
-        Image sunImg = new Image(getClass().getResource("/images/Sun.png").toExternalForm());
+        Image sunImg = new Image(getClass().getResource("/images/Sun.gif").toExternalForm());
         ImageView sun = new ImageView(sunImg);
         sun.setFitWidth(46);
         sun.setFitHeight(46);

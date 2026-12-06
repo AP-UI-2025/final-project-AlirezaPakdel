@@ -1,6 +1,7 @@
 package org.example.plantvszombies.Model;
 
 import javafx.scene.image.Image;
+import org.example.plantvszombies.Controller.SoundManager;
 import org.example.plantvszombies.Model.Game.GameState;
 
 public class SpecialZombie extends Zombie {
@@ -37,6 +38,7 @@ public class SpecialZombie extends Zombie {
         Integer hp = GameState.getInstance().getZombiesHealth().get(getImageView());
         if (hp != null && hp <= 100 && angry != null) {
             enraged = true;
+            SoundManager.playNewspaperAngry();
             setImage(angry);
             if (angryEat != null) {
                 setEatImage(angryEat);

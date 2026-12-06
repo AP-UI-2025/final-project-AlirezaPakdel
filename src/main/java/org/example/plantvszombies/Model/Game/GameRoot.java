@@ -10,6 +10,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import org.example.plantvszombies.Controller.MusicPlayer;
 import org.example.plantvszombies.Controller.SoundManager;
 import org.example.plantvszombies.HelloApplication;
 import org.example.plantvszombies.Model.LawnMower;
@@ -117,6 +118,7 @@ public class GameRoot {
         backBtn.setOnAction(e -> {
             SoundManager.playClick();
             TimelineManager.getInstance().clear();
+            MusicPlayer.getInstance().playMenu();
             HelloApplication.switchView("HomePageView.fxml");
         });
         gamePane.getChildren().add(backBtn);

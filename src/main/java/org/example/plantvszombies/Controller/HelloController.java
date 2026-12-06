@@ -47,7 +47,7 @@ public class HelloController {
 
     @FXML
     void initialize() {
-        MusicPlayer.getInstance().play();
+        MusicPlayer.getInstance().playMenu();
         assert PassWord != null : "fx:id=\"PassWord\" was not injected: check your FXML file 'hello-view.fxml'.";
         assert UserName != null : "fx:id=\"UserName\" was not injected: check your FXML file 'hello-view.fxml'.";
     }
