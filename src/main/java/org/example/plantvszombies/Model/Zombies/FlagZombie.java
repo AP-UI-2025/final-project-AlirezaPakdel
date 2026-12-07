@@ -12,8 +12,15 @@ public class FlagZombie extends SpecialZombie {
         super(60, 3, 2, SpecialAbility.Fast);
         Image walk = new Image(getClass().getResource("/images/flagZombie.gif").toExternalForm());
         Image eat = new Image(getClass().getResource("/images/flagEat.gif").toExternalForm());
+        Image lostArmWalk = new Image(getClass().getResource("/images/flagWalkLostArm.gif").toExternalForm());
+        Image lostArmEat = new Image(getClass().getResource("/images/flagEatLostArm.gif").toExternalForm());
+        Image death = new Image(getClass().getResource("/images/flagDeath.gif").toExternalForm());
         setImage(walk);
         setEatImage(eat);
+        setLostArmImages(lostArmWalk, lostArmEat);
+        setArmLossThreshold(30);
+        setDeathImage(death);
+        setDeathLayout(158.0, 120.0, -46.0, 3.0);
 
         ImageView imageView = new ImageView(walk);
         imageView.setFitHeight(120);

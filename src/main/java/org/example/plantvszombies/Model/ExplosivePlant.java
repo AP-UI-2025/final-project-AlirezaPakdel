@@ -32,7 +32,7 @@ public class ExplosivePlant extends Plant {
 
     public void Explosion() {
         if (destructionType == DestructionType.Square) {
-            SoundManager.playExplosion();
+            SoundManager.playCherryBomb();
             showCherryBoomEffect();
             List<ImageView> targets = new ArrayList<>();
 
@@ -83,16 +83,26 @@ public class ExplosivePlant extends Plant {
     }
 
     private void showCherryBoomEffect() {
+        Rectangle warmFlash = new Rectangle(1200, 800, Color.rgb(255, 210, 120, 0.24));
+        warmFlash.setMouseTransparent(true);
+        GameRoot.getInstance().getGamePane().getChildren().add(warmFlash);
+        FadeTransition flashFade = new FadeTransition(Duration.millis(360), warmFlash);
+        flashFade.setFromValue(1.0);
+        flashFade.setToValue(0.0);
+        flashFade.setOnFinished(e -> GameRoot.getInstance().getGamePane().getChildren().remove(warmFlash));
+        flashFade.play();
+
         Image boomImg = new Image(getClass().getResource("/images/cherryBoom.gif").toExternalForm());
         ImageView boom = new ImageView(boomImg);
-        boom.setFitWidth(180);
-        boom.setFitHeight(160);
+        boom.setFitWidth(240);
+        boom.setFitHeight(210);
         boom.setPreserveRatio(true);
-        boom.setLayoutX(getCol() - 55);
-        boom.setLayoutY(getRow() - 45);
+        boom.setMouseTransparent(true);
+        boom.setLayoutX(getCol() - 88);
+        boom.setLayoutY(getRow() - 68);
         GameRoot.getInstance().getGamePane().getChildren().add(boom);
 
-        Timeline removeBoom = new Timeline(new KeyFrame(Duration.millis(750), e -> {
+        Timeline removeBoom = new Timeline(new KeyFrame(Duration.millis(940), e -> {
             GameRoot.getInstance().getGamePane().getChildren().remove(boom);
         }));
         removeBoom.setCycleCount(1);

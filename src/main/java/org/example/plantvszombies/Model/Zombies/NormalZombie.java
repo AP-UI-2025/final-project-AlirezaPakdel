@@ -11,8 +11,12 @@ public class NormalZombie extends ResistantZombie {
         super(50, 2, 1);
         Image walk = new Image(getClass().getResource("/images/NormalZombie.gif").toExternalForm());
         Image eat = new Image(getClass().getResource("/images/NormalEat.gif").toExternalForm());
+        Image lostArmWalk = new Image(getClass().getResource("/images/normalWalkLostArm.gif").toExternalForm());
+        Image lostArmEat = new Image(getClass().getResource("/images/normalEatLostArm.gif").toExternalForm());
         setImage(walk);
         setEatImage(eat);
+        setLostArmImages(lostArmWalk, lostArmEat);
+        setArmLossThreshold(25);
 
         ImageView imageView = new ImageView(walk);
         imageView.setFitHeight(105);
