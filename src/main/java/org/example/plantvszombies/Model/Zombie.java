@@ -1,8 +1,14 @@
 package org.example.plantvszombies.Model;
 
 import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
+import javafx.animation.ParallelTransition;
+import javafx.animation.PauseTransition;
+import javafx.animation.RotateTransition;
+import javafx.animation.SequentialTransition;
 import javafx.animation.Timeline;
+import javafx.animation.TranslateTransition;
 import javafx.scene.control.Alert;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.effect.Effect;
@@ -39,6 +45,16 @@ public class Zombie {
     private boolean hasReachedHouse = false;
     private Image image;
     private Image eatImage;
+    private Image lostArmImage;
+    private Image lostArmEatImage;
+    private Image armPieceImage = new Image(HelloApplication.class.getResourceAsStream("/images/zombieArm.png"));
+    private Image headPieceImage = new Image(HelloApplication.class.getResourceAsStream("/images/zombieHead.png"));
+    private int armLossThreshold = 25;
+    private boolean armLost = false;
+    private double deathFitWidth = 98.0;
+    private double deathFitHeight = 85.0;
+    private double deathOffsetX = -30.0;
+    private double deathOffsetY = 5.0;
     private Image bourn = new Image(HelloApplication.class.getResourceAsStream("/images/born.gif"));
     private Image deathImage = new Image(HelloApplication.class.getResourceAsStream("/images/zombieDeath.gif"));
 
@@ -50,7 +66,122 @@ public class Zombie {
         return deathImage;
     }
 
+    public void setLostArmImages(Image lostArmWalk, Image lostArmEat) {
+        this.lostArmImage = lostArmWalk;
+        this.lostArmEatImage = lostArmEat;
+    }
+
+    public void setArmLossThreshold(int armLossThreshold) {
+        this.armLossThreshold = armLossThreshold;
+    }
+
+    public void setArmPieceImage(Image armPieceImage) {
+        this.armPieceImage = armPieceImage;
+    }
+
+    public void setHeadPieceImage(Image headPieceImage) {
+        this.headPieceImage = headPieceImage;
+    }
+
+    public void setDeathLayout(double fitWidth, double fitHeight, double offsetX, double offsetY) {
+        this.deathFitWidth = fitWidth;
+        this.deathFitHeight = fitHeight;
+        this.deathOffsetX = offsetX;
+        this.deathOffsetY = offsetY;
+    }
+
     public void onDamage(int remainingHp) {
+        checkArmLoss(remainingHp);
+    }
+
+    protected void checkArmLoss(int remainingHp) {
+        if (!armLost && remainingHp > 0 && remainingHp <= armLossThreshold) {
+            loseArm();
+        }
+    }
+
+    private void loseArm() {
+        if (armLost || dead || burning || imageView == null) {
+            return;
+        }
+        armLost = true;
+        SoundManager.playLimbsPop();
+        spawnDetachedArm();
+        if (lostArmImage != null) {
+            setImage(lostArmImage);
+        }
+        if (lostArmEatImage != null) {
+            setEatImage(lostArmEatImage);
+        }
+        if (eating) {
+            setGifImageEat();
+        } else {
+            setGifImage();
+        }
+    }
+
+    private void spawnDetachedArm() {
+        if (armPieceImage == null || imageView == null) {
+            return;
+        }
+        double startX = imageView.getLayoutX() + imageView.getFitWidth() * 0.42;
+        double startY = imageView.getLayoutY() + imageView.getFitHeight() * 0.44;
+        spawnFallingPiece(armPieceImage, startX, startY, 22, 34, 12, 38, 76, 0.48, 0.45);
+    }
+
+    private void spawnDetachedHead() {
+        if (headPieceImage == null || imageView == null) {
+            return;
+        }
+        double startX = imageView.getLayoutX() + imageView.getFitWidth() * 0.14;
+        double startY = imageView.getLayoutY() + 4;
+        spawnFallingPiece(headPieceImage, startX, startY, 44, 44, -22, 64, -125, 0.62, 0.40);
+    }
+
+    protected void spawnFallingPiece(Image img, double startX, double startY,
+                                     double fitW, double fitH,
+                                     double dx, double dropY, double rotateDeg,
+                                     double fallSeconds, double holdSeconds) {
+        ImageView piece = new ImageView(img);
+        piece.setFitWidth(fitW);
+        piece.setFitHeight(fitH);
+        piece.setPreserveRatio(true);
+        piece.setMouseTransparent(true);
+        piece.setLayoutX(startX);
+        piece.setLayoutY(startY);
+        GameRoot.getInstance().getGamePane().getChildren().add(piece);
+
+        TranslateTransition fallX = new TranslateTransition(Duration.seconds(fallSeconds), piece);
+        fallX.setByX(dx);
+        fallX.setInterpolator(Interpolator.EASE_OUT);
+
+        TranslateTransition drop = new TranslateTransition(Duration.seconds(fallSeconds * 0.78), piece);
+        drop.setByY(dropY);
+        drop.setInterpolator(Interpolator.EASE_IN);
+
+        TranslateTransition bounceUp = new TranslateTransition(Duration.seconds(fallSeconds * 0.12), piece);
+        bounceUp.setByY(-6);
+        bounceUp.setInterpolator(Interpolator.EASE_OUT);
+
+        TranslateTransition bounceDown = new TranslateTransition(Duration.seconds(fallSeconds * 0.12), piece);
+        bounceDown.setByY(6);
+        bounceDown.setInterpolator(Interpolator.EASE_IN);
+
+        RotateTransition spin = new RotateTransition(Duration.seconds(fallSeconds * 0.88), piece);
+        spin.setByAngle(rotateDeg);
+        spin.setInterpolator(Interpolator.EASE_OUT);
+
+        SequentialTransition yMotion = new SequentialTransition(drop, bounceUp, bounceDown);
+        ParallelTransition fallAnim = new ParallelTransition(fallX, yMotion, spin);
+
+        PauseTransition hold = new PauseTransition(Duration.seconds(holdSeconds));
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(420), piece);
+        fadeOut.setFromValue(1.0);
+        fadeOut.setToValue(0.0);
+
+        SequentialTransition sequence = new SequentialTransition(fallAnim, hold, fadeOut);
+        sequence.setOnFinished(ev -> GameRoot.getInstance().getGamePane().getChildren().remove(piece));
+        sequence.play();
     }
 
     public Zombie(int health, int speed, int damage) {
@@ -253,6 +384,12 @@ public class Zombie {
         if (dead) {
             return;
         }
+        if (!armLost) {
+            armLost = true;
+            spawnDetachedArm();
+        }
+        SoundManager.playLimbsPop();
+        spawnDetachedHead();
         cleanupBeforeDeath();
 
         if (deathImage != null && imageView != null) {
@@ -261,20 +398,26 @@ public class Zombie {
             fallSfx.play();
             TimelineManager.getInstance().add(fallSfx);
 
+            double oldBottomY = imageView.getLayoutY() + imageView.getFitHeight();
             imageView.setEffect(null);
-            imageView.setFitWidth(145);
-            imageView.setFitHeight(125);
-            imageView.setLayoutX(imageView.getLayoutX() - 22);
+            imageView.setFitWidth(deathFitWidth);
+            imageView.setFitHeight(deathFitHeight);
+            imageView.setPreserveRatio(true);
+            imageView.setLayoutX(imageView.getLayoutX() + deathOffsetX);
+            imageView.setLayoutY(oldBottomY - deathFitHeight + deathOffsetY);
             imageView.setImage(deathImage);
             GameState.getInstance().incrementDyingZombies();
 
-            Timeline finishDeath = new Timeline(new KeyFrame(Duration.seconds(2.0), e -> {
+            PauseTransition holdBody = new PauseTransition(Duration.seconds(1.50));
+            FadeTransition fadeOutBody = new FadeTransition(Duration.millis(420), imageView);
+            fadeOutBody.setFromValue(1.0);
+            fadeOutBody.setToValue(0.0);
+            SequentialTransition finishSeq = new SequentialTransition(holdBody, fadeOutBody);
+            finishSeq.setOnFinished(e -> {
                 GameRoot.getInstance().getGamePane().getChildren().remove(imageView);
                 GameState.getInstance().decrementDyingZombies();
-            }));
-            finishDeath.setCycleCount(1);
-            finishDeath.play();
-            TimelineManager.getInstance().add(finishDeath);
+            });
+            finishSeq.play();
         } else {
             GameRoot.getInstance().getGamePane().getChildren().remove(imageView);
         }
@@ -413,6 +556,9 @@ public class Zombie {
 
     public void setImageView(ImageView imageView) {
         this.imageView = imageView;
+        if (this.imageView != null) {
+            this.imageView.setMouseTransparent(true);
+        }
     }
 
     public int getHealth() {

@@ -133,12 +133,24 @@ public final class SoundManager {
         INSTANCE.play("zombiefall", 180);
     }
 
+    public static void playLimbsPop() {
+        INSTANCE.play("limbs_pop", 80);
+    }
+
     public static void playNewspaperAngry() {
         INSTANCE.play("newspaper_angry", 300);
     }
 
     public static void playExplosion() {
         INSTANCE.play("explosion", 120);
+    }
+
+    public static void playCherryBomb() {
+        INSTANCE.play("cherrybomb", 120);
+    }
+
+    public static void playShovel() {
+        INSTANCE.play("shovel", 60);
     }
 
     public static void playDoom() {

@@ -20,13 +20,20 @@ public class NewsPaperZombie extends SpecialZombie {
         Image eat = new Image(getClass().getResource("/images/eatingWithNewsPaper.gif").toExternalForm());
         Image angry = new Image(getClass().getResource("/images/angryWithOutNewsPaper.gif").toExternalForm());
         Image angryEat = new Image(getClass().getResource("/images/angryNewsPaperEat.gif").toExternalForm());
+        Image lostArmWalk = new Image(getClass().getResource("/images/angryNewsPaperLostArm.gif").toExternalForm());
+        Image lostArmEat = new Image(getClass().getResource("/images/angryNewsPaperEatLostArm.gif").toExternalForm());
         Image death = new Image(getClass().getResource("/images/newspaperDeath.gif").toExternalForm());
 
         setImage(walk);
         setEatImage(eat);
         setAngry(angry);
         setAngryEat(angryEat);
+        setLostArmImages(lostArmWalk, lostArmEat);
+        setArmLossThreshold(50);
+        setArmPieceImage(new Image(getClass().getResource("/images/newspaperArm.png").toExternalForm()));
+        setHeadPieceImage(new Image(getClass().getResource("/images/newspaperHead.png").toExternalForm()));
         setDeathImage(death);
+        setDeathLayout(127.0, 94.0, -26.0, 6.0);
 
         ImageView imageView = new ImageView(walk);
         imageView.setFitHeight(118);
@@ -47,6 +54,12 @@ public class NewsPaperZombie extends SpecialZombie {
         TimelineManager.getInstance().add(abilityTimeline);
 
         startMoving();
+    }
+
+    @Override
+    public void onDamage(int remainingHp) {
+        UseAbility();
+        super.onDamage(remainingHp);
     }
 
     @Override

@@ -15,11 +15,11 @@ public class CherryBomb extends ExplosivePlant {
         super(150, "CherryBomb", 9, 9, DestructionType.Square, x, y);
         Image image = new Image(getClass().getResource("/images/cherry_BeforeExplode.gif").toExternalForm());
         ImageView imageView = new ImageView(image);
-        imageView.setFitHeight(70);
-        imageView.setFitWidth(65);
+        imageView.setFitHeight(74);
+        imageView.setFitWidth(90);
         imageView.setPreserveRatio(true);
-        imageView.setLayoutX(col);
-        imageView.setLayoutY(row);
+        imageView.setLayoutX(col - 10);
+        imageView.setLayoutY(row + 2);
         setImageView(imageView);
         setRow(row);
         setCol(col);

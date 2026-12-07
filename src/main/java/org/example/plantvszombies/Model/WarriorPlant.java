@@ -1,7 +1,6 @@
 package org.example.plantvszombies.Model;
 
 import javafx.animation.KeyFrame;
-import javafx.animation.RotateTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
@@ -101,23 +100,27 @@ public class WarriorPlant extends Plant {
 
         String imgPath;
         String splatPath;
-        double fitW = 22, fitH = 22, offsetX = 42, offsetY = 12;
+        double fitW = 24, fitH = 24, offsetX = 42, offsetY = 12;
         switch (bulletType) {
             case Snowy -> {
-                imgPath = "/images/snowyPea.png";
-                splatPath = "/images/snowyPeaExplode.png";
+                imgPath = "/images/snowyPea.gif";
+                splatPath = "/images/snowyPeaExplode.gif";
+                fitW = 46;
+                fitH = 28;
+                offsetX = 20;
+                offsetY = 10;
             }
             case Smoke -> {
-                imgPath = "/images/puff.png";
+                imgPath = "/images/puff.gif";
                 splatPath = "/images/puffExplode.gif";
-                fitW = 20;
-                fitH = 20;
-                offsetX = 34;
-                offsetY = 22;
+                fitW = 36;
+                fitH = 24;
+                offsetX = 22;
+                offsetY = 20;
             }
             default -> {
                 imgPath = "/images/pea.png";
-                splatPath = "/images/peaExplode.png";
+                splatPath = "/images/peaExplode.gif";
             }
         }
 
@@ -126,14 +129,9 @@ public class WarriorPlant extends Plant {
         pea.setFitWidth(fitW);
         pea.setFitHeight(fitH);
         pea.setPreserveRatio(true);
+        pea.setMouseTransparent(true);
         pea.setLayoutX(getCol() + offsetX);
         pea.setLayoutY(getRow() + offsetY);
-        if (bulletType == BulletType.Smoke) {
-            RotateTransition spin = new RotateTransition(Duration.millis(420), pea);
-            spin.setByAngle(360);
-            spin.setCycleCount(Timeline.INDEFINITE);
-            spin.play();
-        }
         GameRoot.getInstance().getGamePane().getChildren().add(pea);
         SoundManager.playShoot();
 
@@ -159,7 +157,7 @@ public class WarriorPlant extends Plant {
                 if (Math.abs(zombieCenterY - plantCenterY) <= 55
                         && pea.getBoundsInParent().intersects(zombie.getBoundsInParent())) {
                     hit[0] = true;
-                    double hitX = pea.getLayoutX();
+                    double hitX = pea.getLayoutX() + Math.max(0, pea.getBoundsInParent().getWidth() - 22);
                     double hitY = pea.getLayoutY();
                     GameRoot.getInstance().getGamePane().getChildren().remove(pea);
                     TimelineManager.getInstance().remove(holder[0]);
@@ -178,20 +176,23 @@ public class WarriorPlant extends Plant {
     private void shootFumeSpray() {
         Image sprayImg = new Image(getClass().getResource("/images/fumeSpray.gif").toExternalForm());
         ImageView spray = new ImageView(sprayImg);
-        spray.setFitWidth(155);
-        spray.setFitHeight(60);
+        spray.setFitWidth(250);
+        spray.setFitHeight(96);
         spray.setPreserveRatio(true);
-        spray.setLayoutX(getCol() + 42);
-        spray.setLayoutY(getRow() + 6);
+        spray.setMouseTransparent(true);
+        double nozzleX = getCol() + 44;
+        spray.setLayoutX(nozzleX);
+        spray.setLayoutY(getRow() - 10);
         GameRoot.getInstance().getGamePane().getChildren().add(spray);
         SoundManager.playShoot();
 
         Set<ImageView> alreadyHit = new HashSet<>();
         final int[] ticks = {0};
         final Timeline[] holder = new Timeline[1];
-        Timeline fumeAnim = new Timeline(new KeyFrame(Duration.millis(45), e -> {
+        Timeline fumeAnim = new Timeline(new KeyFrame(Duration.millis(42), e -> {
             ticks[0]++;
-            spray.setLayoutX(spray.getLayoutX() + 10);
+            double progress = Math.min(1.0, ticks[0] / 9.0);
+            double reachX = nozzleX + 255.0 * progress;
 
             double plantCenterY = getRow() + 35;
             for (ImageView zombie : new ArrayList<>(GameState.getInstance().getZombies())) {
@@ -199,14 +200,15 @@ public class WarriorPlant extends Plant {
                     continue;
                 }
                 double zombieCenterY = zombie.getLayoutY() + zombie.getBoundsInParent().getHeight() / 2.0;
+                double zLeft = zombie.getLayoutX();
                 if (Math.abs(zombieCenterY - plantCenterY) <= 55
-                        && spray.getBoundsInParent().intersects(zombie.getBoundsInParent())) {
+                        && zLeft >= nozzleX - 15 && zLeft <= reachX) {
                     alreadyHit.add(zombie);
                     applyHitToZombie(zombie);
                 }
             }
 
-            if (ticks[0] >= 12 || spray.getLayoutX() > 1180) {
+            if (ticks[0] >= 15) {
                 GameRoot.getInstance().getGamePane().getChildren().remove(spray);
                 TimelineManager.getInstance().remove(holder[0]);
             }
@@ -220,14 +222,15 @@ public class WarriorPlant extends Plant {
     private void spawnImpactEffect(String splatPath, double x, double y) {
         Image splatImg = new Image(getClass().getResource(splatPath).toExternalForm());
         ImageView splat = new ImageView(splatImg);
-        splat.setFitWidth(28);
-        splat.setFitHeight(28);
+        splat.setFitWidth(48);
+        splat.setFitHeight(48);
         splat.setPreserveRatio(true);
-        splat.setLayoutX(x - 4);
-        splat.setLayoutY(y - 4);
+        splat.setMouseTransparent(true);
+        splat.setLayoutX(x - 14);
+        splat.setLayoutY(y - 12);
         GameRoot.getInstance().getGamePane().getChildren().add(splat);
 
-        Timeline removeSplat = new Timeline(new KeyFrame(Duration.millis(190), e -> {
+        Timeline removeSplat = new Timeline(new KeyFrame(Duration.millis(360), e -> {
             GameRoot.getInstance().getGamePane().getChildren().remove(splat);
         }));
         removeSplat.setCycleCount(1);

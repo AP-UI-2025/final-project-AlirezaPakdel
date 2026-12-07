@@ -5,12 +5,14 @@ import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
+import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
@@ -34,6 +36,7 @@ import org.example.plantvszombies.Model.Zombies.ScreenDoorZombie;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.ResourceBundle;
 
@@ -56,10 +59,25 @@ public abstract class BaseLevelController implements Initializable {
     @FXML
     protected ImageView background;
 
+    private static final double LAWN_GRID_X = 220;
+    private static final double LAWN_GRID_Y = 220;
+
     protected PlantType selectedPlant = PlantType.NONE;
     protected Label waveLabel;
     protected final Random random = new Random();
     private final List<StackPane> cardSlots = new ArrayList<>();
+    private StackPane shovelSlot;
+    private ImageView shovelIcon;
+    private Image shovelImage;
+    private Rectangle[][] gridTiles;
+    private ImageView dragCursorPreview;
+    private ImageView dragTileGhost;
+    private Rectangle highlightedTile;
+    private boolean dragActive = false;
+    private boolean suppressNextClick = false;
+    private boolean shovelSelected = false;
+    private boolean shovelDragActive = false;
+    private boolean suppressShovelClick = false;
     private boolean levelWon = false;
 
     protected abstract String getBackgroundImagePath();
@@ -90,6 +108,7 @@ public abstract class BaseLevelController implements Initializable {
 
         setupWaveLabel();
         setupPlantBar();
+        setupShovelBank();
         setupLawnGrid();
         setupWinChecker();
 
@@ -147,8 +166,46 @@ public abstract class BaseLevelController implements Initializable {
             slot.setStyle(unselectedCardStyle());
             cardSlots.add(slot);
 
+            final double[] pressStart = new double[2];
+            slot.setOnMousePressed(e -> {
+                if (e.getButton() != MouseButton.PRIMARY) {
+                    return;
+                }
+                pressStart[0] = e.getSceneX();
+                pressStart[1] = e.getSceneY();
+                dragActive = false;
+                suppressNextClick = false;
+            });
+
+            slot.setOnMouseDragged(e -> {
+                if (e.getButton() != MouseButton.PRIMARY) {
+                    return;
+                }
+                if (!dragActive) {
+                    if (Math.hypot(e.getSceneX() - pressStart[0], e.getSceneY() - pressStart[1]) < 5.0) {
+                        return;
+                    }
+                    startCardDrag(spec, cardSlots.indexOf(slot));
+                }
+                updateCardDrag(spec, e.getSceneX(), e.getSceneY());
+            });
+
+            slot.setOnMouseReleased(e -> {
+                if (dragActive) {
+                    finishCardDrag(spec, e.getSceneX(), e.getSceneY());
+                }
+            });
+
             slot.setOnMouseClicked(e -> {
+                if (suppressNextClick) {
+                    suppressNextClick = false;
+                    return;
+                }
                 SoundManager.playClick();
+                if (shovelSelected) {
+                    shovelSelected = false;
+                    updateShovelStyle();
+                }
                 if (selectedPlant == spec.type()) {
                     selectedPlant = PlantType.NONE;
                     updateCardSelectionStyles(-1);
@@ -161,6 +218,327 @@ public abstract class BaseLevelController implements Initializable {
         }
 
         gamePane.getChildren().add(plantBar);
+    }
+
+    private void setupShovelBank() {
+        Image bankImg = new Image(getClass().getResource("/images/shovelBank.png").toExternalForm());
+        shovelImage = new Image(getClass().getResource("/images/shovel.png").toExternalForm());
+
+        ImageView bankView = new ImageView(bankImg);
+        bankView.setFitWidth(76);
+        bankView.setFitHeight(76);
+        bankView.setPreserveRatio(false);
+
+        shovelIcon = new ImageView(shovelImage);
+        shovelIcon.setFitWidth(62);
+        shovelIcon.setFitHeight(62);
+        shovelIcon.setPreserveRatio(true);
+
+        shovelSlot = new StackPane(bankView, shovelIcon);
+        shovelSlot.setLayoutX(755);
+        shovelSlot.setLayoutY(20);
+        shovelSlot.setPadding(new Insets(3));
+        shovelSlot.setStyle(unselectedCardStyle());
+
+        final double[] pressStart = new double[2];
+        shovelSlot.setOnMousePressed(e -> {
+            if (e.getButton() != MouseButton.PRIMARY) {
+                return;
+            }
+            pressStart[0] = e.getSceneX();
+            pressStart[1] = e.getSceneY();
+            shovelDragActive = false;
+            suppressShovelClick = false;
+        });
+
+        shovelSlot.setOnMouseDragged(e -> {
+            if (e.getButton() != MouseButton.PRIMARY) {
+                return;
+            }
+            if (!shovelDragActive) {
+                if (Math.hypot(e.getSceneX() - pressStart[0], e.getSceneY() - pressStart[1]) < 5.0) {
+                    return;
+                }
+                startShovelDrag();
+            }
+            updateShovelDrag(e.getSceneX(), e.getSceneY());
+        });
+
+        shovelSlot.setOnMouseReleased(e -> {
+            if (shovelDragActive) {
+                finishShovelDrag(e.getSceneX(), e.getSceneY());
+            }
+        });
+
+        shovelSlot.setOnMouseClicked(e -> {
+            if (suppressShovelClick) {
+                suppressShovelClick = false;
+                return;
+            }
+            SoundManager.playShovel();
+            selectedPlant = PlantType.NONE;
+            updateCardSelectionStyles(-1);
+            shovelSelected = !shovelSelected;
+            updateShovelStyle();
+        });
+
+        gamePane.getChildren().add(shovelSlot);
+    }
+
+    private void updateShovelStyle() {
+        if (shovelSlot == null) {
+            return;
+        }
+        shovelSlot.setStyle(shovelSelected ? selectedCardStyle() : unselectedCardStyle());
+        shovelSlot.setScaleX(shovelSelected ? 1.07 : 1.0);
+        shovelSlot.setScaleY(shovelSelected ? 1.07 : 1.0);
+        if (shovelIcon != null) {
+            shovelIcon.setOpacity(shovelSelected ? 0.45 : 1.0);
+        }
+    }
+
+    private void startShovelDrag() {
+        shovelDragActive = true;
+        suppressShovelClick = true;
+        selectedPlant = PlantType.NONE;
+        updateCardSelectionStyles(-1);
+        shovelSelected = true;
+        updateShovelStyle();
+
+        dragCursorPreview = new ImageView(shovelImage);
+        dragCursorPreview.setFitWidth(66);
+        dragCursorPreview.setFitHeight(66);
+        dragCursorPreview.setPreserveRatio(true);
+        dragCursorPreview.setMouseTransparent(true);
+        dragCursorPreview.setRotate(-12);
+        dragCursorPreview.setEffect(new DropShadow(10, Color.color(0, 0, 0, 0.55)));
+        gamePane.getChildren().add(dragCursorPreview);
+        dragCursorPreview.toFront();
+    }
+
+    private void updateShovelDrag(double sceneX, double sceneY) {
+        if (dragCursorPreview == null) {
+            return;
+        }
+        Point2D pt = gamePane.sceneToLocal(sceneX, sceneY);
+        dragCursorPreview.setLayoutX(pt.getX() - 14);
+        dragCursorPreview.setLayoutY(pt.getY() - 52);
+        dragCursorPreview.toFront();
+
+        clearDragTileHighlight();
+        int[] cell = resolveLawnCell(pt);
+        if (cell != null && gridTiles != null) {
+            int row = cell[0];
+            int col = cell[1];
+            Rectangle tile = gridTiles[row][col];
+            boolean occupied = GameRoot.getInstance().getPlantPlaced(row, col);
+            tile.setFill(occupied ? Color.rgb(255, 165, 50, 0.42) : Color.rgb(255, 95, 95, 0.20));
+            dragCursorPreview.setOpacity(occupied ? 1.0 : 0.60);
+            highlightedTile = tile;
+        } else {
+            dragCursorPreview.setOpacity(0.85);
+        }
+    }
+
+    private void finishShovelDrag(double sceneX, double sceneY) {
+        shovelDragActive = false;
+        clearDragTileHighlight();
+        if (dragCursorPreview != null) {
+            gamePane.getChildren().remove(dragCursorPreview);
+            dragCursorPreview = null;
+        }
+
+        Point2D pt = gamePane.sceneToLocal(sceneX, sceneY);
+        int[] cell = resolveLawnCell(pt);
+        if (cell != null && GameRoot.getInstance().getPlantPlaced(cell[0], cell[1])) {
+            digPlantAt(cell[0], cell[1]);
+        }
+        shovelSelected = false;
+        updateShovelStyle();
+    }
+
+    private void digPlantAt(int row, int col) {
+        ImageView targetView = null;
+        Plant targetPlant = null;
+        for (Map.Entry<ImageView, Plant> entry : GameState.getInstance().getPlantsClass().entrySet()) {
+            Plant p = entry.getValue();
+            if (p != null && p.getX() == row && p.getY() == col) {
+                targetView = entry.getKey();
+                targetPlant = p;
+                break;
+            }
+        }
+        if (targetView == null) {
+            return;
+        }
+
+        for (Timeline ti : new ArrayList<>(targetPlant.getAllTimelines())) {
+            TimelineManager.getInstance().remove(ti);
+        }
+        GameState.getInstance().getPlants().remove(targetView);
+        GameState.getInstance().getPlantsClass().remove(targetView);
+        GameState.getInstance().getPlantsHealth().remove(targetView);
+        GameRoot.getInstance().getGamePane().getChildren().remove(targetView);
+        GameRoot.getInstance().setPlantPlaced(row, col, false);
+        SoundManager.playShovel();
+    }
+
+    private String getPlantPreviewPath(PlantType type) {
+        return switch (type) {
+            case PEASHOOTER -> "/images/peaShooter.gif";
+            case SUNFLOWER -> "/images/sunflower-pvz.gif";
+            case REPEATER -> "/images/repeater.gif";
+            case SNOWPEA -> "/images/SnowPea.gif";
+            case WALLNUT -> "/images/wallnut.gif";
+            case CHERRYBOMB -> "/images/cherry_BeforeExplode.gif";
+            case PUFFSHROOM -> "/images/puff_ShroomRelax.gif";
+            case SUNSHROOM -> "/images/sun_Shroom.gif";
+            case FUMESHROOM -> "/images/Fume_ShroomRelax.gif";
+            case ICESHROOM -> "/images/ice_Shroom.gif";
+            case SCAREDYSHROOM -> "/images/scaredy-shroom.gif";
+            case DOOMSHROOM -> "/images/doom-shroom-pvz.gif";
+            default -> null;
+        };
+    }
+
+    private void startCardDrag(CardSpec spec, int slotIndex) {
+        dragActive = true;
+        suppressNextClick = true;
+        if (shovelSelected) {
+            shovelSelected = false;
+            updateShovelStyle();
+        }
+        selectedPlant = spec.type();
+        updateCardSelectionStyles(slotIndex);
+
+        String previewPath = getPlantPreviewPath(spec.type());
+        Image previewImg = previewPath != null
+                ? new Image(getClass().getResource(previewPath).toExternalForm())
+                : new Image(getClass().getResource(spec.imagePath()).toExternalForm());
+
+        dragTileGhost = new ImageView(previewImg);
+        dragTileGhost.setFitWidth(62);
+        dragTileGhost.setFitHeight(62);
+        dragTileGhost.setPreserveRatio(true);
+        dragTileGhost.setMouseTransparent(true);
+        dragTileGhost.setOpacity(0.45);
+        dragTileGhost.setVisible(false);
+
+        dragCursorPreview = new ImageView(previewImg);
+        dragCursorPreview.setFitWidth(66);
+        dragCursorPreview.setFitHeight(66);
+        dragCursorPreview.setPreserveRatio(true);
+        dragCursorPreview.setMouseTransparent(true);
+        dragCursorPreview.setOpacity(0.88);
+        dragCursorPreview.setEffect(new DropShadow(10, Color.color(0, 0, 0, 0.55)));
+
+        gamePane.getChildren().addAll(dragTileGhost, dragCursorPreview);
+        dragCursorPreview.toFront();
+    }
+
+    private void updateCardDrag(CardSpec spec, double sceneX, double sceneY) {
+        if (dragCursorPreview == null) {
+            return;
+        }
+        Point2D pt = gamePane.sceneToLocal(sceneX, sceneY);
+        dragCursorPreview.setLayoutX(pt.getX() - 33);
+        dragCursorPreview.setLayoutY(pt.getY() - 33);
+        dragCursorPreview.toFront();
+
+        clearDragTileHighlight();
+        int[] cell = resolveLawnCell(pt);
+        boolean canAfford = GameState.getInstance().getSunPoints() >= spec.cost();
+
+        if (cell != null && gridTiles != null) {
+            int row = cell[0];
+            int col = cell[1];
+            Rectangle tile = gridTiles[row][col];
+            boolean empty = !GameRoot.getInstance().getPlantPlaced(row, col);
+            if (empty && canAfford) {
+                tile.setFill(Color.rgb(155, 255, 130, 0.30));
+                if (dragTileGhost != null) {
+                    dragTileGhost.setLayoutX(LAWN_GRID_X + col * GameRoot.getInstance().getTILE_WIDTH() + 14);
+                    dragTileGhost.setLayoutY(LAWN_GRID_Y + row * GameRoot.getInstance().getTILE_HEIGHT() + 10);
+                    dragTileGhost.setVisible(true);
+                    dragTileGhost.toFront();
+                    dragCursorPreview.toFront();
+                }
+                dragCursorPreview.setOpacity(0.90);
+            } else {
+                tile.setFill(Color.rgb(255, 95, 95, 0.28));
+                if (dragTileGhost != null) {
+                    dragTileGhost.setVisible(false);
+                }
+                dragCursorPreview.setOpacity(0.45);
+            }
+            highlightedTile = tile;
+        } else {
+            if (dragTileGhost != null) {
+                dragTileGhost.setVisible(false);
+            }
+            dragCursorPreview.setOpacity(canAfford ? 0.88 : 0.45);
+        }
+    }
+
+    private void finishCardDrag(CardSpec spec, double sceneX, double sceneY) {
+        dragActive = false;
+        clearDragTileHighlight();
+        if (dragCursorPreview != null) {
+            gamePane.getChildren().remove(dragCursorPreview);
+            dragCursorPreview = null;
+        }
+        if (dragTileGhost != null) {
+            gamePane.getChildren().remove(dragTileGhost);
+            dragTileGhost = null;
+        }
+
+        Point2D pt = gamePane.sceneToLocal(sceneX, sceneY);
+        int[] cell = resolveLawnCell(pt);
+        if (cell != null && !GameRoot.getInstance().getPlantPlaced(cell[0], cell[1])) {
+            placePlantOnTile(spec.type(), cell[0], cell[1]);
+        }
+        selectedPlant = PlantType.NONE;
+        updateCardSelectionStyles(-1);
+    }
+
+    private void clearDragTileHighlight() {
+        if (highlightedTile != null) {
+            highlightedTile.setFill(Color.TRANSPARENT);
+            highlightedTile = null;
+        }
+    }
+
+    private int[] resolveLawnCell(Point2D pt) {
+        double relX = pt.getX() - LAWN_GRID_X;
+        double relY = pt.getY() - LAWN_GRID_Y;
+        if (relX < 0 || relY < 0) {
+            return null;
+        }
+        int col = (int) (relX / GameRoot.getInstance().getTILE_WIDTH());
+        int row = (int) (relY / GameRoot.getInstance().getTILE_HEIGHT());
+        if (row < 0 || row >= GameRoot.getInstance().getROWS()
+                || col < 0 || col >= GameRoot.getInstance().getCOLS()) {
+            return null;
+        }
+        return new int[]{row, col};
+    }
+
+    private void placePlantOnTile(PlantType type, int row, int col) {
+        if (type == PlantType.NONE || GameRoot.getInstance().getPlantPlaced(row, col)) {
+            return;
+        }
+        double plantY = LAWN_GRID_Y + row * GameRoot.getInstance().getTILE_HEIGHT() + 10;
+        double plantX = LAWN_GRID_X + col * GameRoot.getInstance().getTILE_WIDTH() + 14;
+        Plant placed = tryPlacePlant(type, plantY, plantX, row, col);
+        if (placed != null) {
+            if (placed.getImageView() != null) {
+                placed.getImageView().setMouseTransparent(true);
+            }
+            SoundManager.playPlant();
+            GameRoot.getInstance().loadSunNum();
+            GameState.getInstance().getPlantsClass().put(placed.getImageView(), placed);
+            GameRoot.getInstance().setPlantPlaced(row, col, true);
+        }
     }
 
     private String unselectedCardStyle() {
@@ -183,43 +561,57 @@ public abstract class BaseLevelController implements Initializable {
 
     private void setupLawnGrid() {
         GridPane grid = new GridPane();
-        grid.setLayoutX(220);
-        grid.setLayoutY(220);
+        grid.setLayoutX(LAWN_GRID_X);
+        grid.setLayoutY(LAWN_GRID_Y);
         gamePane.getChildren().add(grid);
 
-        for (int row = 0; row < GameRoot.getInstance().getROWS(); row++) {
-            for (int col = 0; col < GameRoot.getInstance().getCOLS(); col++) {
+        int rows = GameRoot.getInstance().getROWS();
+        int cols = GameRoot.getInstance().getCOLS();
+        gridTiles = new Rectangle[rows][cols];
+
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
                 Rectangle tile = new Rectangle(
                         GameRoot.getInstance().getTILE_WIDTH(),
                         GameRoot.getInstance().getTILE_HEIGHT()
                 );
                 tile.setFill(Color.TRANSPARENT);
                 grid.add(tile, col, row);
+                gridTiles[row][col] = tile;
 
                 final int finalRow = row;
                 final int finalCol = col;
 
                 tile.setOnMouseEntered(e -> {
-                    if (selectedPlant != PlantType.NONE && !GameRoot.getInstance().getPlantPlaced(finalRow, finalCol)) {
+                    if (dragActive || shovelDragActive) {
+                        return;
+                    }
+                    if (shovelSelected && GameRoot.getInstance().getPlantPlaced(finalRow, finalCol)) {
+                        tile.setFill(Color.rgb(255, 130, 50, 0.36));
+                    } else if (selectedPlant != PlantType.NONE && !GameRoot.getInstance().getPlantPlaced(finalRow, finalCol)) {
                         tile.setFill(Color.rgb(255, 255, 180, 0.22));
                     }
                 });
-                tile.setOnMouseExited(e -> tile.setFill(Color.TRANSPARENT));
+                tile.setOnMouseExited(e -> {
+                    if (!dragActive && !shovelDragActive) {
+                        tile.setFill(Color.TRANSPARENT);
+                    }
+                });
 
                 tile.setOnMouseClicked(e -> {
                     tile.setFill(Color.TRANSPARENT);
+                    if (shovelSelected) {
+                        if (GameRoot.getInstance().getPlantPlaced(finalRow, finalCol)) {
+                            digPlantAt(finalRow, finalCol);
+                        }
+                        shovelSelected = false;
+                        updateShovelStyle();
+                        return;
+                    }
                     if (selectedPlant == PlantType.NONE || GameRoot.getInstance().getPlantPlaced(finalRow, finalCol)) {
                         return;
                     }
-                    double plantY = grid.getLayoutY() + finalRow * GameRoot.getInstance().getTILE_HEIGHT() + 10;
-                    double plantX = grid.getLayoutX() + finalCol * GameRoot.getInstance().getTILE_WIDTH() + 14;
-                    Plant placed = tryPlacePlant(selectedPlant, plantY, plantX, finalRow, finalCol);
-                    if (placed != null) {
-                        SoundManager.playPlant();
-                        GameRoot.getInstance().loadSunNum();
-                        GameState.getInstance().getPlantsClass().put(placed.getImageView(), placed);
-                        GameRoot.getInstance().setPlantPlaced(finalRow, finalCol, true);
-                    }
+                    placePlantOnTile(selectedPlant, finalRow, finalCol);
                     selectedPlant = PlantType.NONE;
                     updateCardSelectionStyles(-1);
                 });
